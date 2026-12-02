@@ -1,0 +1,1449 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eceeed" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14181a" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Una web para montar una exposición con las cosas de tu vida.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cosas simples">
+<style>
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; font: 14px system-ui, sans-serif; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<title>El museo de las cosas simples</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Courier+Prime:wght@400;700&family=Hanken+Grotesk:wght@400;500;600&family=Lobster&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Permanent+Marker&display=swap">
+<style>
+/* Una pared por pantalla: una sola columna, la pieza colgada con aire alrededor
+   y la cartela pequeña debajo, como en una sala. Lo provisional va marcado con
+   cinta de pintor, igual que en un montaje. */
+:root {
+  --pared: #eceeed;
+  --papel: #f8f9f8;
+  --tinta: #1b2224;
+  --tinta-suave: #566164;
+  --linea: #c6cdcd;
+  --cinta-fondo: #3d79c2;
+  --cinta-tinta: #ffffff;
+  --foco: #2a63a8;
+  --sombra: rgba(20, 30, 34, .28);
+  --aviso: #8a3b2a;
+
+  /* Lo que cambia con la estética elegida para la exposición */
+  --fondo: var(--pared);
+  --colgar: 0 0 0 1px var(--linea), 0 26px 36px -24px var(--sombra);
+  --radio: 0px;
+  --giro: 0deg;
+  --c-fondo: var(--papel); --c-tinta: var(--tinta); --c-suave: var(--tinta-suave); --c-linea: var(--linea);
+  --rotulo: var(--serif); --rotulo-peso: 300; --rotulo-caja: none; --rotulo-tracking: -.02em; --rotulo-sombra: none;
+
+  --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --palo: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+
+  --t-rotulo: clamp(2.5rem, 10vw, 4.25rem);
+  --t-pregunta: clamp(1.9rem, 7.2vw, 2.9rem);
+  --t-texto: 1.1875rem;
+  --t-ui: 1rem;
+  --t-cartela: .875rem;
+  --t-mini: .75rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --pared: #14181a; --papel: #1c2224; --tinta: #e7ebeb; --tinta-suave: #9aa5a8;
+    --linea: #30393c; --cinta-fondo: #86b4e8; --cinta-tinta: #0d1a27; --foco: #86b4e8;
+    --sombra: rgba(0, 0, 0, .6); --aviso: #e39a86; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --pared: #14181a; --papel: #1c2224; --tinta: #e7ebeb; --tinta-suave: #9aa5a8;
+  --linea: #30393c; --cinta-fondo: #86b4e8; --cinta-tinta: #0d1a27; --foco: #86b4e8;
+  --sombra: rgba(0, 0, 0, .6); --aviso: #e39a86; color-scheme: dark;
+}
+
+/* Estéticas de exposición. Cada una es un mundo cerrado: no cambia con el modo claro u oscuro. */
+:root[data-estetica="gabinete"], :root [data-estetica="gabinete"] {
+  --pared: #1f3a33; --fondo: #1f3a33; --papel: #284a41; --tinta: #f0e9d8; --tinta-suave: #b5c2b3; --linea: #42635a; --foco: #e6c98a; --sombra: rgba(0, 0, 0, .55); --aviso: #f0b9a6;
+  --cinta-fondo: #e6c98a; --cinta-tinta: #23261f;
+  --rotulo: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif; --rotulo-peso: 400; --rotulo-caja: none; --rotulo-tracking: -.01em; --rotulo-sombra: none;
+  --palo: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --radio: 0px; --giro: 0deg; --colgar: 0 0 0 5px #b3915a, 0 0 0 6px #6f5a34, 0 26px 36px -22px rgba(0, 0, 0, .6);
+  --c-fondo: #f1ead9; --c-tinta: #23261f; --c-suave: #5f6253; --c-linea: #cfc6ad; color-scheme: dark;
+}
+:root[data-estetica="buenosdias"], :root [data-estetica="buenosdias"] {
+  --pared: #ffe1ec; --fondo: linear-gradient(168deg, #ffd3e6 0%, #ffe9c9 55%, #fff6c2 100%);
+  --papel: #fffaf1; --tinta: #7a1244; --tinta-suave: #9c4a70; --linea: #f0a8c6; --foco: #7a1244; --sombra: rgba(122, 18, 68, .4); --aviso: #8a1a1a;
+  --cinta-fondo: #e3b23c; --cinta-tinta: #4a2a00;
+  --rotulo: "Lobster", "Brush Script MT", cursive; --rotulo-peso: 400; --rotulo-caja: none; --rotulo-tracking: 0; --rotulo-sombra: 2px 2px 0 #fffaf1, 4px 4px 0 rgba(227, 178, 60, .85);
+  --radio: 10px; --giro: 0deg; --colgar: 0 0 0 5px #fffaf1, 0 0 0 8px #e3b23c, 0 20px 30px -14px rgba(122, 18, 68, .45);
+  --c-fondo: #fffaf1; --c-tinta: #5c0e33; --c-suave: #9c4a70; --c-linea: #f0a8c6; color-scheme: light;
+}
+:root[data-estetica="fotocopia"], :root [data-estetica="fotocopia"] {
+  --pared: #ecebe6; --fondo: #ecebe6; --papel: #ffffff; --tinta: #0a0a0a; --tinta-suave: #45453f; --linea: #0a0a0a; --foco: #c4002b; --sombra: transparent; --aviso: #c4002b;
+  --cinta-fondo: #ffe600; --cinta-tinta: #0a0a0a;
+  --rotulo: "Permanent Marker", "Marker Felt", cursive; --rotulo-peso: 400; --rotulo-caja: none; --rotulo-tracking: 0; --rotulo-sombra: none;
+  --serif: "Courier Prime", "Courier New", monospace; --palo: "Courier Prime", "Courier New", monospace;
+  --radio: 0px; --giro: -1.3deg; --colgar: 0 0 0 2px #0a0a0a, 7px 7px 0 0 #0a0a0a;
+  --c-fondo: #ffffff; --c-tinta: #0a0a0a; --c-suave: #45453f; --c-linea: #0a0a0a; color-scheme: light;
+}
+:root[data-estetica="rosa"], :root [data-estetica="rosa"] {
+  --pared: #f9dfe1; --fondo: linear-gradient(#f1c3c8 1px, transparent 1px) 0 0 / 26px 26px, linear-gradient(90deg, #f1c3c8 1px, transparent 1px) 0 0 / 26px 26px, #f9dfe1;
+  --papel: #ffffff; --tinta: #2a2526; --tinta-suave: #6e5a5d; --linea: #e7b4ba; --foco: #2a2526; --sombra: rgba(120, 60, 70, .45); --aviso: #9c2b2b;
+  --cinta-fondo: #2a2526; --cinta-tinta: #ffffff;
+  --rotulo: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif; --rotulo-peso: 600; --rotulo-caja: none; --rotulo-tracking: -.03em; --rotulo-sombra: none;
+  --serif: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --radio: 18px; --giro: 0deg; --colgar: 0 16px 34px -18px rgba(120, 60, 70, .55);
+  --c-fondo: #ffffff; --c-tinta: #2a2526; --c-suave: #6e5a5d; --c-linea: #f1d3d6; color-scheme: light;
+}
+:root[data-estetica="acido"], :root [data-estetica="acido"] {
+  --pared: #c6f24e; --fondo: #c6f24e; --papel: #dbff7a; --tinta: #0b0b0b; --tinta-suave: #33400f; --linea: #0b0b0b; --foco: #0b0b0b; --sombra: transparent; --aviso: #7a0000;
+  --cinta-fondo: #0b0b0b; --cinta-tinta: #c6f24e;
+  --rotulo: "Anton", "Arial Narrow", Impact, sans-serif; --rotulo-peso: 400; --rotulo-caja: lowercase; --rotulo-tracking: .005em; --rotulo-sombra: none;
+  --serif: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --radio: 0px; --giro: 0deg; --colgar: 0 0 0 3px #0b0b0b;
+  --c-fondo: #0b0b0b; --c-tinta: #d9ff73; --c-suave: #a6c456; --c-linea: #3a4a14; color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  background: var(--fondo); color: var(--tinta);
+  font-family: var(--serif); font-size: var(--t-texto); line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+.sala {
+  max-width: 40rem; margin: 0 auto; padding-block: 1.25rem 4rem;
+  padding-left: max(22px, env(safe-area-inset-left, 0px));
+  padding-right: max(22px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 2.75rem;
+}
+p, h1, h2, h3, ol, ul, figure, fieldset { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+a { color: inherit; text-underline-offset: .18em; }
+:focus-visible { outline: 2px solid var(--foco); outline-offset: 3px; }
+h1:focus, h2:focus { outline: none; }
+
+/* Cabecera */
+.cabecera { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.5rem;
+  font-family: var(--palo); font-size: var(--t-mini); letter-spacing: .09em; text-transform: uppercase; color: var(--tinta-suave); }
+.marca { color: var(--tinta); font-weight: 600; }
+.volver-conceptos { font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--tinta-suave); background: none; border: 0; padding: .5rem 0; margin: -.5rem 0;
+  cursor: pointer; text-decoration: underline; text-underline-offset: .25em; }
+.volver-conceptos:hover { color: var(--tinta); }
+.pasos { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: .25rem .7rem; font-size: .6875rem; letter-spacing: .05em; }
+.pasos li[aria-current="step"] { color: var(--tinta); font-weight: 600; border-bottom: 1px solid var(--tinta); }
+
+.logo { width: 2.4em; height: 1.9em; margin-right: .45em; vertical-align: -.55em; color: var(--tinta-suave); }
+.logo-grande { display: block; width: 6.9rem; height: 5.5rem; margin: 0 0 .25rem -.35rem; }
+
+/* Pantalla */
+.pantalla { display: flex; flex-direction: column; gap: 1.75rem; min-width: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .pantalla { animation: entrar .45s ease-out; }
+  @keyframes entrar { from { opacity: .55; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+.antetitulo { font-family: var(--palo); font-size: var(--t-mini); letter-spacing: .09em; text-transform: uppercase; color: var(--tinta-suave); }
+.rotulo { font-family: var(--rotulo); font-size: var(--t-rotulo); font-weight: var(--rotulo-peso); text-transform: var(--rotulo-caja); text-shadow: var(--rotulo-sombra);
+  line-height: 1.04; letter-spacing: var(--rotulo-tracking); text-wrap: balance; overflow-wrap: anywhere; }
+.pregunta { font-family: var(--rotulo); font-size: var(--t-pregunta); font-weight: var(--rotulo-peso); text-transform: var(--rotulo-caja); line-height: 1.1; letter-spacing: var(--rotulo-tracking); text-wrap: balance; }
+.encabezado { display: flex; flex-direction: column; gap: .7rem; align-items: flex-start; }
+.nota { font-family: var(--palo); font-size: var(--t-cartela); line-height: 1.5; color: var(--tinta-suave); max-width: 34rem; }
+.texto { max-width: 34rem; }
+
+/* Cinta de pintor: marca lo provisional */
+.cinta { display: inline-block; font-family: var(--palo); font-size: .6875rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  background: var(--cinta-fondo); color: var(--cinta-tinta); padding: .28rem .8rem .24rem; transform: rotate(-1.4deg);
+  clip-path: polygon(0 12%, 2% 0, 4% 14%, 6% 0, 96% 0, 98% 13%, 100% 2%, 100% 88%, 98% 100%, 96% 86%, 94% 100%, 4% 100%, 2% 87%, 0 100%); }
+
+/* Controles */
+.botones { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.5rem; }
+.boton { font-family: var(--palo); font-size: var(--t-ui); font-weight: 500; line-height: 1.2; cursor: pointer;
+  min-height: 3.25rem; padding: .8rem 1.6rem; border-radius: 2px; border: 1px solid var(--tinta);
+  background: var(--tinta); color: var(--pared); }
+.boton.hueco { background: transparent; color: var(--tinta); }
+.boton[disabled] { opacity: .35; cursor: not-allowed; }
+.enlace { font-family: var(--palo); font-size: var(--t-ui); background: none; border: 0; padding: .6rem 0; cursor: pointer;
+  color: var(--tinta-suave); text-decoration: underline; text-underline-offset: .2em; }
+.enlace:hover { color: var(--tinta); }
+.campo { display: flex; flex-direction: column; gap: .45rem; min-width: 0; }
+.campo label, .leyenda { font-family: var(--palo); font-size: var(--t-cartela); font-weight: 500; color: var(--tinta); }
+.campo small { font-family: var(--palo); font-size: var(--t-mini); color: var(--tinta-suave); }
+input[type="text"], input[type="url"], textarea {
+  width: 100%; font: inherit; color: var(--tinta); background: var(--papel);
+  border: 1px solid var(--linea); border-radius: 2px; padding: .8rem .9rem; }
+textarea { min-height: 9.5rem; resize: vertical; line-height: 1.5; }
+textarea.corto { min-height: 5.5rem; }
+input:focus-visible, textarea:focus-visible { outline: 2px solid var(--foco); outline-offset: 0; border-color: var(--foco); }
+::placeholder { color: var(--tinta-suave); opacity: .75; font-style: italic; }
+.subir { position: relative; display: inline-flex; align-items: center; align-self: flex-start; }
+.subir input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.subir:focus-within { outline: 2px solid var(--foco); outline-offset: 3px; }
+.vista-foto { display: flex; align-items: center; gap: 1rem; }
+.dato-archivo { font-family: var(--palo); font-size: var(--t-cartela); color: var(--tinta-suave); min-width: 0; overflow-wrap: anywhere; }
+.ideas { display: flex; flex-direction: column; gap: .7rem; max-width: 33rem; font-size: 1.25rem; line-height: 1.4; }
+.ideas li { position: relative; padding-left: 1.6rem; }
+.ideas li::before { content: "—"; position: absolute; left: 0; color: var(--tinta-suave); }
+.atajos { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; }
+.vista-foto img { width: 5.5rem; height: 5.5rem; object-fit: cover; background: var(--papel); border: 1px solid var(--linea); }
+.fichas { display: flex; flex-wrap: wrap; gap: .6rem; }
+.ficha { font-family: var(--palo); font-size: var(--t-cartela); font-weight: 500; cursor: pointer; min-height: 2.75rem; padding: .5rem 1rem;
+  border-radius: 999px; border: 1px solid var(--linea); background: transparent; color: var(--tinta); }
+.ficha[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--pared); }
+.error { font-family: var(--palo); font-size: var(--t-cartela); color: var(--aviso); }
+
+/* Elegir concepto */
+.conceptos { display: flex; flex-direction: column; border-top: 1px solid var(--linea); }
+.concepto { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; width: 100%; min-height: 4.25rem; padding: 1rem 0;
+  background: transparent; color: var(--tinta); border: 0; border-bottom: 1px solid var(--linea); cursor: pointer; text-align: left;
+  font-family: inherit; font-size: 1.75rem; font-weight: 300; }
+.concepto:hover span:first-child { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.concepto span:last-child { font-family: var(--palo); font-size: var(--t-mini); letter-spacing: .09em; text-transform: uppercase; color: var(--tinta-suave); }
+
+.lista li.fuera .nombre, .lista li.fuera .mini, .lista li.fuera .dato { opacity: .45; }
+.cartel { display: block; width: 100%; max-width: 26rem; height: auto; box-shadow: 0 0 0 1px var(--linea), 0 26px 36px -24px var(--sombra); }
+
+/* Nuestro museo */
+.donadas { display: flex; flex-direction: column; }
+.don { display: flex; flex-direction: column; gap: .7rem; padding: 1rem 0; border-bottom: 1px solid var(--linea); }
+.donadas .don:first-child { border-top: 1px solid var(--linea); }
+.don-cabeza { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); gap: .9rem; align-items: center; }
+.don-porque { font-style: italic; color: var(--tinta-suave); max-width: 32rem; overflow-wrap: anywhere; }
+.embebido { width: 100%; max-width: 34rem; margin: 0 auto; }
+.embebido .nota { padding: 1rem; }
+.ejemplo-etiqueta { font-size: var(--t-mini); letter-spacing: .09em; text-transform: uppercase; }
+
+/* La ruleta */
+.ruleta { width: 100%; max-width: 24rem; }
+.punto { flex: none; align-self: center; width: .95rem; height: .95rem; margin-right: .7rem; border-radius: 50%; border: 1px solid var(--linea); }
+.matiz { justify-content: flex-start; font-size: 1.35rem; min-height: 3.6rem; padding: .75rem 0; }
+.matiz span:last-child { margin-left: auto; text-align: right; }
+.matiz[aria-pressed="true"] span:nth-child(2) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.rueda-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.rueda-svg text { font-family: var(--palo); font-weight: 600; letter-spacing: .03em; }
+.rueda-flecha { fill: var(--tinta); stroke: var(--pared); stroke-width: 2; }
+#rueda-g { will-change: transform; }
+
+/* Formulario de pieza y lista */
+.bloque { display: flex; flex-direction: column; gap: 1.2rem; padding-top: 1.5rem; border-top: 1px solid var(--linea); }
+.lista { display: flex; flex-direction: column; }
+.lista li { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr) auto; gap: .9rem; align-items: center; padding: .9rem 0; border-bottom: 1px solid var(--linea); }
+.lista li:first-child { border-top: 1px solid var(--linea); }
+.mini { width: 3.25rem; height: 3.25rem; object-fit: cover; background: var(--papel); border: 1px solid var(--linea);
+  display: grid; place-items: center; font-family: var(--palo); font-size: 1.1rem; color: var(--tinta-suave); }
+.lista .nombre, .donadas .nombre { font-size: 1.05rem; line-height: 1.3; overflow-wrap: anywhere; }
+.lista .dato, .donadas .dato { font-family: var(--palo); font-size: var(--t-mini); line-height: 1.4; color: var(--tinta-suave); overflow-wrap: anywhere; }
+.mover { display: flex; gap: .35rem; }
+.mover button, .quitar { font-family: var(--palo); font-size: var(--t-cartela); min-width: 2.75rem; min-height: 2.75rem; cursor: pointer;
+  background: transparent; color: var(--tinta); border: 1px solid var(--linea); border-radius: 2px; }
+.mover button[disabled] { opacity: .3; cursor: default; }
+.quitar { border: 0; text-decoration: underline; color: var(--tinta-suave); padding: 0 .25rem; }
+.junto { grid-column: 1 / -1; }
+.junto input { font-size: 1.02rem; }
+
+/* Ordenar: un puzle que se mueve con el dedo */
+.puzle { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; max-width: 30rem; }
+.pz { position: relative; display: flex; flex-direction: column; gap: .35rem; min-width: 0; padding: .35rem .35rem .5rem; background: var(--papel); border: 1px solid var(--linea);
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pz-img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--pared); pointer-events: none; }
+.pz-signo { display: grid; place-items: center; font-family: var(--palo); font-size: 1.5rem; color: var(--tinta-suave); }
+.pz-nombre { font-family: var(--palo); font-size: var(--t-mini); line-height: 1.25; min-height: 2.5em; color: var(--tinta-suave); pointer-events: none;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.pz.en-mano { z-index: 5; cursor: grabbing; border-color: var(--tinta); box-shadow: 0 16px 28px -12px var(--sombra); }
+
+/* La pieza en la pared */
+.pieza { display: flex; flex-direction: column; gap: 1.6rem; align-items: flex-start; }
+.pared { align-self: stretch; display: grid; place-items: center; padding: clamp(.5rem, 4vw, 2rem) 0; }
+.pared img, .pared video { display: block; max-width: 100%; width: auto; height: auto; max-height: 64vh; background: var(--papel);
+  box-shadow: var(--colgar); border-radius: var(--radio); transform: rotate(var(--giro)); }
+.marco { width: min(100%, 22rem); aspect-ratio: 4 / 5; max-width: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;
+  padding: 1.25rem; background: var(--papel); box-shadow: var(--colgar); border-radius: var(--radio); transform: rotate(var(--giro)); }
+.marco .sitio { font-size: 1.5rem; font-weight: 300; line-height: 1.15; overflow-wrap: anywhere; }
+.marco audio { width: 100%; }
+.cartela { font-family: var(--palo); font-size: var(--t-cartela); line-height: 1.45; max-width: 24rem; display: flex; flex-direction: column; gap: .15rem;
+  padding: .95rem 1.05rem; background: var(--c-fondo); color: var(--c-tinta); border: 1px solid var(--c-linea); border-radius: min(var(--radio), 12px); }
+.cartela .autor { font-weight: 600; }
+.cartela .dato { color: var(--c-suave); overflow-wrap: anywhere; }
+.cartela .rel { margin-top: .7rem; padding-top: .7rem; border-top: 1px solid var(--c-linea); font-size: var(--t-mini); letter-spacing: .09em; text-transform: uppercase; color: var(--c-suave); }
+.cartela .porque { font-family: var(--serif); font-size: 1.08rem; line-height: 1.45; color: var(--c-tinta); margin-top: .25rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.paso-entre { font-style: italic; font-size: 1.15rem; color: var(--tinta-suave); max-width: 30rem; padding-left: 1rem; border-left: 1px solid var(--tinta-suave); white-space: pre-wrap; overflow-wrap: anywhere; }
+.sala-texto { display: flex; flex-direction: column; gap: 1.1rem; max-width: 33rem; font-size: 1.25rem; line-height: 1.5; }
+.sala-texto p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.vacio { font-style: italic; color: var(--tinta-suave); }
+/* Elegir estética: cada muestra se pinta con sus propias fichas */
+.esteticas { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.25rem, 1fr)); gap: 1.25rem; }
+.esteticas li { display: flex; min-width: 0; }
+.esteticas li.elegida { outline: 2px solid var(--tinta); outline-offset: 5px; }
+.muestra { flex: 1; min-width: 0; min-height: 13rem; display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; text-align: left; cursor: pointer;
+  font: inherit; padding: 1rem; border: 1px solid var(--linea); border-radius: 2px; background: var(--fondo); color: var(--tinta); }
+.m-obra { width: 3rem; height: 3.8rem; margin: .5rem 0 .7rem .45rem; background: color-mix(in srgb, var(--tinta-suave) 55%, var(--pared));
+  box-shadow: var(--colgar); border-radius: min(var(--radio), 8px); transform: rotate(var(--giro)); }
+.m-rotulo { font-family: var(--rotulo); font-weight: var(--rotulo-peso); text-transform: var(--rotulo-caja); letter-spacing: var(--rotulo-tracking); text-shadow: var(--rotulo-sombra);
+  font-size: 1.75rem; line-height: 1.05; overflow-wrap: anywhere; }
+.m-nombre { margin-top: auto; font-family: var(--palo); font-size: var(--t-cartela); font-weight: 600; }
+.m-desc { font-family: var(--palo); font-size: var(--t-mini); line-height: 1.35; color: var(--tinta-suave); }
+
+.confirmar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; padding: 1rem; border: 1px solid var(--linea); background: var(--papel);
+  font-family: var(--palo); font-size: var(--t-cartela); }
+</style>
+
+</head>
+<body>
+<div class="sala">
+  <header class="cabecera">
+    <span><span class="marca"><svg class="logo" viewBox="0 0 60 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M 13.4 3.2 C 20.4 2.3 25.0 6.8 25.8 13.7 C 26.6 19.7 25.1 23.9 25.7 28.9 C 26.5 35.8 25.5 44.0 18.6 44.8 C 11.6 45.7 8.7 38.0 7.8 31.1 C 7.2 26.1 4.7 22.4 4.0 16.4 C 3.1 9.5 6.5 4.0 13.4 3.2 Z" stroke-width="1.7"/><path d="M 6.0 24.2 C 10.6 29.2 22.5 27.7 25.8 21.8" stroke-width="1.7"/><path d="M 11.5 36.6 C 12.4 39.6 14.6 41.3 18.1 40.9 C 21.5 40.4 23.3 38.2 23.4 35.2" stroke-width="1.44"/><path d="M 46.6 3.2 C 53.5 4.0 56.9 9.5 56.0 16.4 C 55.3 22.4 52.8 26.1 52.2 31.1 C 51.3 38.0 48.4 45.7 41.4 44.8 C 34.5 44.0 33.5 35.8 34.3 28.9 C 34.9 23.9 33.4 19.7 34.2 13.7 C 35.0 6.8 39.6 2.3 46.6 3.2 Z" stroke-width="1.7"/><path d="M 34.2 21.8 C 37.5 27.7 49.4 29.2 54.0 24.2" stroke-width="1.7"/><path d="M 36.6 35.2 C 36.7 38.2 38.5 40.4 41.9 40.9 C 45.4 41.3 47.6 39.6 48.5 36.6" stroke-width="1.44"/></svg>El museo de las cosas simples</span> · prototipo</span>
+    <span class="atajos"><button type="button" class="volver-conceptos" id="a-ayuda" hidden>Qué es esto</button><button type="button" class="volver-conceptos" id="a-conceptos" hidden>Ruleta</button></span>
+    <ol class="pasos" id="pasos" aria-label="Pasos"></ol>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Datos del prototipo ---------- */
+  // Los conceptos. En la app vendrán de una lista editable (conceptos.json), con sus palabras de búsqueda.
+  // Las obras son el resultado real de buscar esas palabras (provisionales) en dos colecciones abiertas (imágenes CC0).
+  // Orden: se alternan obras en color y en blanco y negro (el museo dice si es pintura o estampa).
+  var CHICAGO = 'Art Institute of Chicago', CLEVELAND = 'Cleveland Museum of Art';
+  // La rueda de las emociones (modelo de Plutchik): ocho familias con tres intensidades y ocho emociones intermedias.
+  // «Ansiedad» queda fuera de la rueda: se conserva por si ya hay una exposición empezada.
+  var CONCEPTOS = [
+    { id: "serenidad", titulo: "Serenidad", nombre: "serenidad", art: 'la', pron: 'la', rueda: true, color: '#fbefa6', claro: false, palabras: ["serenity", "calm"], obras: [
+    { id: "serenidad1", img: "obras/e/serenidad-1.jpg", autor: "Alvan Fisher", origen: "Estados Unidos", titulo: "A Calm Watering Place—Extensive and Boundless Scene with Cattle", fecha: "1816", tecnica: "Óleo sobre tabla", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1994.106", palabra: "calm" },
+    { id: "serenidad2", img: "obras/e/serenidad-2.jpg", autor: "Édouard Manet", origen: "Francia", titulo: "Sea View, Calm Weather (Vue de mer, temps calme)", fecha: "1864", tecnica: "Óleo sobre lienzo", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/81535", palabra: "calm" },
+    { id: "serenidad3", img: "obras/e/serenidad-3.jpg", autor: "Jan van de Cappelle", origen: "Países Bajos", titulo: "Fishing Boats in a Calm", fecha: "1651", tecnica: "Óleo sobre lienzo", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/16343", palabra: "calm" },
+    { id: "serenidad4", img: "obras/e/serenidad-4.jpg", autor: "Arthur John Trevor Briscoe", origen: "Inglaterra", titulo: "The Calm", fecha: "1925", tecnica: "Aguafuerte", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/2004.210", palabra: "calm" }
+    ] },
+    { id: "alegria", titulo: "Alegría", nombre: "alegría", art: 'la', pron: 'la', rueda: true, color: '#f7dc5b', claro: false, palabras: ["joy", "happiness"], obras: [
+    { id: 'gauguin', img: 'obras/gauguin-joies.jpg', autor: 'Paul Gauguin', origen: 'Francia', titulo: 'Joies de Bretagne (Joys of Brittany), from the Volpini Suite', fecha: '1889', tecnica: 'Cincografía sobre papel amarillo', museo: CHICAGO, ficha: 'https://www.artic.edu/artworks/48774', palabra: 'joy' },
+    { id: 'zhao', img: 'obras/zhao-fishermans-joy.jpg', autor: 'Zhao Mengfu', origen: 'China, dinastía Yuan', titulo: 'River Village: Fisherman\'s Joy', fecha: 'c. 1302–3', tecnica: 'Tinta y color sobre seda', museo: CLEVELAND, ficha: 'https://www.clevelandart.org/art/1978.66', palabra: 'joy' },
+    { id: 'munchjoy', img: 'obras/munch-mothers-joy.jpg', autor: 'Edvard Munch', origen: 'Noruega', titulo: 'A Mother\'s Joy', fecha: '1902', tecnica: 'Punta seca', museo: CHICAGO, ficha: 'https://www.artic.edu/artworks/93397', palabra: 'joy' },
+    { id: 'krishna', img: 'obras/krishna-gopis.jpg', autor: 'Autoría desconocida', origen: 'Norte de la India, reinos pahari', titulo: 'Krishna Playing with the Gopis in the Yamuna', fecha: 'c. 1770', tecnica: 'Temple a la goma y oro sobre papel', museo: CLEVELAND, ficha: 'https://www.clevelandart.org/art/2018.118', palabra: 'joy' },
+    { id: 'hyde', img: 'obras/hyde-happiness-flower.jpg', autor: 'Helen Hyde', origen: 'Estados Unidos', titulo: 'Happiness Flower', fecha: '1907', tecnica: 'Xilografía en color', museo: CHICAGO, ficha: 'https://www.artic.edu/artworks/77623', palabra: 'happiness' },
+    { id: 'puvis', img: 'obras/puvis-summer.jpg', autor: 'Pierre Puvis de Chavannes', origen: 'Francia', titulo: 'Summer', fecha: '1891', tecnica: 'Óleo sobre tela', museo: CLEVELAND, ficha: 'https://www.clevelandart.org/art/1916.1056', palabra: 'joy' },
+    { id: 'steinlen', img: 'obras/steinlen-joys-summer.jpg', autor: 'Théophile-Alexandre Steinlen', origen: 'Francia', titulo: 'The Joys of Summer', fecha: '1894', tecnica: 'Litografía', museo: CHICAGO, ficha: 'https://www.artic.edu/artworks/51648', palabra: 'joy' },
+    { id: 'zangi', img: 'obras/zangi-dancing.jpg', autor: 'Autoría desconocida', origen: 'India mogol, corte de Akbar', titulo: 'The court jester meets a Zangi dancing with joy… from a Tuti-nama (Tales of a Parrot): Twenty-second Night', fecha: 'c. 1560', tecnica: 'Temple a la goma, tinta y oro sobre papel', museo: CLEVELAND, ficha: 'https://www.clevelandart.org/art/1962.279.155.a', palabra: 'joy' },
+    { id: 'mieris', img: 'obras/mieris-happy-mother.jpg', autor: 'Willem van Mieris', origen: 'Holanda', titulo: 'A Mother Feeding her Child (The Happy Mother)', fecha: '1707', tecnica: 'Óleo sobre tabla', museo: CHICAGO, ficha: 'https://www.artic.edu/artworks/497', palabra: 'happiness' },
+    { id: 'doble', img: 'obras/double-happiness.jpg', autor: 'Autoría desconocida', origen: 'China, dinastía Qing', titulo: 'Double Happiness Character', fecha: '1736–95', tecnica: 'Xilografía policromada', museo: CLEVELAND, ficha: 'https://www.clevelandart.org/art/2025.35', palabra: 'happiness' }
+    ] },
+    { id: "extasis", titulo: "Éxtasis", nombre: "éxtasis", art: 'el', pron: 'lo', rueda: true, color: '#efc21a', claro: false, palabras: ["ecstasy", "rapture"], obras: [
+    { id: "extasis1", img: "obras/e/extasis-1.jpg", autor: "Giovanni Baglione", origen: "Italia", titulo: "The Ecstasy of Saint Francis", fecha: "1601", tecnica: "Óleo sobre lienzo", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/160030", palabra: "ecstasy" },
+    { id: "extasis2", img: "obras/e/extasis-2.jpg", autor: "Autoría desconocida", origen: "Norte de la India", titulo: "A group of women in ecstasy before Madhava, folio 4 from a Madhavanala-Kamakandala", fecha: "c. 1720", tecnica: "Temple", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/2018.91", palabra: "ecstasy" },
+    { id: "extasis4", img: "obras/e/extasis-4.jpg", autor: "Albrecht Dürer", origen: "Inglaterra", titulo: "The Ecstasy of Mary Magdalene", fecha: "1501–4", tecnica: "Xilografía", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1941.42", palabra: "ecstasy" }
+    ] },
+    { id: "amor", titulo: "Amor", nombre: "amor", art: 'el', pron: 'lo', rueda: true, color: '#e3eda5', claro: false, palabras: ["love", "lovers"], obras: [
+    { id: "amor1", img: "obras/e/amor-1.jpg", autor: "Jean-Honoré Fragonard", origen: "Francia", titulo: "Invocation to Love", fecha: "c. 1781", tecnica: "Lápiz", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1943.657", palabra: "love" },
+    { id: "amor2", img: "obras/e/amor-2.jpg", autor: "Nicolas Lancret", origen: "Francia", titulo: "Declaration of Love", fecha: "c. 1720", tecnica: "Óleo sobre lienzo", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1944.86", palabra: "love" },
+    { id: "amor3", img: "obras/e/amor-3.jpg", autor: "George Wesley Bellows", origen: "New York", titulo: "Love of Winter", fecha: "1914", tecnica: "Óleo sobre lienzo", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/109780", palabra: "love" },
+    { id: "amor4", img: "obras/e/amor-4.jpg", autor: "Constant Mayer", origen: "Estados Unidos", titulo: "Love's Melancholy", fecha: "1866", tecnica: "Óleo sobre lienzo", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/131884", palabra: "love" }
+    ] },
+    { id: "aceptacion", titulo: "Aceptación", nombre: "aceptación", art: 'la', pron: 'la', rueda: true, color: '#cdebb0', claro: false, palabras: ["acceptance", "embrace"], obras: [
+    { id: "aceptacion1", img: "obras/e/aceptacion-1.jpg", autor: "Master MZ", origen: "Alemania", titulo: "The Embrace", fecha: "1503", tecnica: "Grabado a buril", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/3700", palabra: "embrace" },
+    { id: "aceptacion2", img: "obras/e/aceptacion-2.jpg", autor: "Sugimura Jihei", origen: "Japón", titulo: "An Interrupted Embrace", fecha: "c. 1685", tecnica: "Xilografía", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/140939", palabra: "embrace" },
+    { id: "aceptacion3", img: "obras/e/aceptacion-3.jpg", autor: "Autoría desconocida", origen: "India mogol", titulo: "The creatures of the sea are asked by the king of the Ocean to take a message to the Brahman,…", fecha: "c. 1560", tecnica: "Temple", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1962.279.89.b", palabra: "acceptance" },
+    { id: "aceptacion4", img: "obras/e/aceptacion-4.jpg", autor: "Guido Reni", origen: "Italia", titulo: "Martyrdom of Saint Andrew", fecha: "1600s", tecnica: "Óleo sobre lienzo", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1916.784", palabra: "acceptance" }
+    ] },
+    { id: "confianza", titulo: "Confianza", nombre: "confianza", art: 'la', pron: 'la', rueda: true, color: '#9ad46f', claro: false, palabras: ["trust", "faith"], obras: [
+    { id: "confianza1", img: "obras/e/confianza-1.jpg", autor: "Honoré-Victorin Daumier", origen: "Francia", titulo: "The Parisians don't quite trust the assurances of Monsieur Babinet and insist on lying in wait…", fecha: "May 1, 1857", tecnica: "Litografía", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/84641", palabra: "trust" },
+    { id: "confianza2", img: "obras/e/confianza-2.jpg", autor: "Honoré Daumier", origen: "Francia", titulo: "Trust me! Take my arm...", fecha: "1866", tecnica: "Litografía", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1925.15", palabra: "trust" },
+    { id: "confianza3", img: "obras/e/confianza-3.jpg", autor: "Pietro Antonio Novelli", origen: "Italia", titulo: "Faith Overcoming Heresy (recto); Tracing after Faith Overcoming Heresy (verso)", fecha: "1779/91", tecnica: "Acuarela", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/113682", palabra: "faith" },
+    { id: "confianza4", img: "obras/e/confianza-4.jpg", autor: "Autoría desconocida", origen: "Corea", titulo: "Munja-Chaekgeori Screen (Character-Books Screen)", fecha: "early 1900s", tecnica: "Tinta", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/2017.6", palabra: "trust" }
+    ] },
+    { id: "admiracion", titulo: "Admiración", nombre: "admiración", art: 'la', pron: 'la', rueda: true, color: '#62b13a', claro: false, palabras: ["admiration", "adoration"], obras: [
+    { id: "admiracion1", img: "obras/e/admiracion-1.jpg", autor: "Eduardus Jacobus", origen: "Reino Unido", titulo: "Admiration with Astonishment", fecha: "after 1698", tecnica: "Lápiz", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/2945", palabra: "admiration" },
+    { id: "admiracion2", img: "obras/e/admiracion-2.jpg", autor: "William Walcot", origen: "Inglaterra", titulo: "Herodias: Page 45, But now beginning at the farthest end of the banquet hall a murmur of…", fecha: "1928", tecnica: "Aguafuerte", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/2008.330.h", palabra: "admiration" },
+    { id: "admiracion3", img: "obras/e/admiracion-3.jpg", autor: "Nicoletto da Modena", origen: "Italia", titulo: "The Nativity and the Adoration of the Shepherds", fecha: "c. 1512", tecnica: "Grabado a buril", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/4376", palabra: "adoration" },
+    { id: "admiracion4", img: "obras/e/admiracion-4.jpg", autor: "Bernardo Cavallino", origen: "Italia", titulo: "Adoration of the Shepherds", fecha: "c. 1650", tecnica: "Óleo sobre lienzo", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1968.100", palabra: "adoration" }
+    ] },
+    { id: "sumision", titulo: "Sumisión", nombre: "sumisión", art: 'la', pron: 'la', rueda: true, color: '#c2e6be', claro: false, palabras: ["submission", "obedience"], obras: [
+    { id: "sumision1", img: "obras/e/sumision-1.jpg", autor: "Federico Zuccaro", origen: "Italia", titulo: "Submission of the Emperor Frederick Barbarossa to Pope Alexander III", fecha: "1712", tecnica: "Tiza", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/3851", palabra: "submission" },
+    { id: "sumision2", img: "obras/e/sumision-2.jpg", autor: "Jan Wandelaar", origen: "Holanda", titulo: "Design for Title Page of the Groot Placaatboek: Allegory of the Submission of the City of…", fecha: "c. 1729", tecnica: "Lápiz", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/84038", palabra: "submission" },
+    { id: "sumision3", img: "obras/e/sumision-3.jpg", autor: "Francesco Guardi", origen: "Italia", titulo: "The Sacrifice of Isaac", fecha: "1750s", tecnica: "Óleo sobre lienzo", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1952.235.1", palabra: "obedience" },
+    { id: "sumision4", img: "obras/e/sumision-4.jpg", autor: "Francesco Guardi", origen: "Italia", titulo: "The Sacrifice of Isaac, Tobias and the Angel, The Angels Appearing to Abraham, Abraham…", fecha: "1750s", tecnica: "Óleo sobre lienzo", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1952.235", palabra: "obedience" }
+    ] },
+    { id: "temor", titulo: "Temor", nombre: "temor", art: 'el', pron: 'lo', rueda: true, color: '#bde3cf', claro: false, palabras: ["dread", "apprehension"], obras: [
+    { id: "temor1", img: "obras/e/temor-1.jpg", autor: "Francisco José de Goya y Lucientes", origen: "España", titulo: "Dreadful events in the front rows of the ring at Madrid, and death of the mayor of Torrejón,…", fecha: "1814/16, published 1816", tecnica: "Aguatinta", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/123729", palabra: "dread" },
+    { id: "temor2", img: "obras/e/temor-2.jpg", autor: "Honoré-Victorin Daumier", origen: "Francia", titulo: "Hercules Tamed By Love. This mischievous God in his triumphant ways subjects all, kings,…", fecha: "1842", tecnica: "Litografía", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/86431", palabra: "dread" },
+    { id: "temor3", img: "obras/e/temor-3.jpg", autor: "Haidar Kashmiri", origen: "India mogol", titulo: "Isfandiyar slays Arjasp, the king of Turan, from a Shah-nama (Book of Kings) of Firdausi…", fecha: "1600–1605", tecnica: "Temple", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/2013.314", palabra: "dread" },
+    { id: "temor4", img: "obras/e/temor-4.jpg", autor: "Francisco José de Goya y Lucientes", origen: "España", titulo: "Friar Pedro Shoots El Maragato as His Horse Runs Off", fecha: "c. 1806", tecnica: "Óleo sobre tabla", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/16362", palabra: "dread" }
+    ] },
+    { id: "miedo", titulo: "Miedo", nombre: "miedo", art: 'el', pron: 'lo', rueda: true, color: '#7cc6a1', claro: false, palabras: ["fear", "frightened"], obras: [
+    { id: "miedo1", img: "obras/e/miedo-1.jpg", autor: "Odilon Redon", origen: "Francia", titulo: "Fear", fecha: "1866", tecnica: "Aguafuerte", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1998.69", palabra: "fear" },
+    { id: "miedo2", img: "obras/e/miedo-2.jpg", autor: "William Blake", origen: "Inglaterra", titulo: "Sketch for \"The Thought of Death alone, the Fear Destroys\"", fecha: "c. 1795", tecnica: "Lápiz", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1932.318", palabra: "fear" },
+    { id: "miedo3", img: "obras/e/miedo-3.jpg", autor: "Elihu Vedder", origen: "Rome", titulo: "A Glimpse into Hell, or Fear", fecha: "1888–98", tecnica: "Óleo sobre lienzo", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/97884", palabra: "fear" }
+    ] },
+    { id: "terror", titulo: "Terror", nombre: "terror", art: 'el', pron: 'lo', rueda: true, color: '#3f9f77', claro: false, palabras: ["terror", "horror"], obras: [
+    { id: "terror1", img: "obras/e/terror-1.jpg", autor: "Henri de Toulouse-Lautrec", origen: "Francia", titulo: "The Terror of Grenelle", fecha: "1894", tecnica: "Litografía en color", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/4561", palabra: "terror" },
+    { id: "terror2", img: "obras/e/terror-2.jpg", autor: "Charles Louis-Lucien Muller", origen: "Francia", titulo: "The Roll Call of the Last Victims of the Terror", fecha: "c. 1850", tecnica: "Óleo sobre lienzo", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/111730", palabra: "terror" },
+    { id: "terror3", img: "obras/e/terror-3.jpg", autor: "Félix Bracquemond", origen: "Francia", titulo: "Parisian Service (Haviland service): The Terror (no. 4)", fecha: "1875", tecnica: "Aguafuerte", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1922.412.4", palabra: "terror" },
+    { id: "terror4", img: "obras/e/terror-4.jpg", autor: "Joseph-Benoît Suvée", origen: "", titulo: "Le Dévouement des Citoyennes de Paris (The Dedication of the Citizens of Paris)", fecha: "1794", tecnica: "Óleo sobre lienzo", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/2022.40", palabra: "terror" }
+    ] },
+    { id: "susto", titulo: "Susto", nombre: "susto", art: 'el', pron: 'lo', rueda: true, color: '#bfe5e2', claro: false, palabras: ["fright", "alarm"], obras: [
+    { id: "susto1", img: "obras/e/susto-1.jpg", autor: "John Downman", origen: "Inglaterra", titulo: "Fright", fecha: "n.d.", tecnica: "Carboncillo", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/109135", palabra: "fright" },
+    { id: "susto2", img: "obras/e/susto-2.jpg", autor: "Odilon Redon", origen: "Francia", titulo: "And All Manner of Frightful Creatures Arise, plate 8 of 10", fecha: "1888", tecnica: "Litografía", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/79457", palabra: "fright" },
+    { id: "susto3", img: "obras/e/susto-3.jpg", autor: "Victor Emile Prouvé", origen: "Francia", titulo: "Birds of Prey", fecha: "1893", tecnica: "Aguatinta", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/2008.194", palabra: "fright" },
+    { id: "susto4", img: "obras/e/susto-4.jpg", autor: "Autoría desconocida", origen: "India mogol", titulo: "The son of the king of Babylon sees the Brahman transformed into a woman bathing and falls in…", fecha: "c. 1560", tecnica: "Temple", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1962.279.234.a", palabra: "alarm" }
+    ] },
+    { id: "distraccion", titulo: "Distracción", nombre: "distracción", art: 'la', pron: 'la', rueda: true, color: '#c3e6f5', claro: false, palabras: ["distraction", "daydream"], obras: [
+    { id: "distraccion1", img: "obras/e/distraccion-1.jpg", autor: "Honoré Daumier", origen: "Francia", titulo: "What the bourgeois calls a slight distraction", fecha: "1846", tecnica: "Litografía", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1922.282", palabra: "distraction" },
+    { id: "distraccion2", img: "obras/e/distraccion-2.jpg", autor: "Honoré-Victorin Daumier", origen: "Francia", titulo: "This is What a Bourgeois Considers a Small Distraction, plate 14 from Les Bons Bourgeois", fecha: "1846", tecnica: "Litografía", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/61159", palabra: "distraction" },
+    { id: "distraccion3", img: "obras/e/distraccion-3.jpg", autor: "Pierre-Auguste Renoir", origen: "Francia", titulo: "Two Sisters (On the Terrace)", fecha: "1881", tecnica: "Óleo sobre lienzo", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/14655", palabra: "distraction" },
+    { id: "distraccion4", img: "obras/e/distraccion-4.jpg", autor: "Autoría desconocida", origen: "Norte de la India", titulo: "Krishna Awaiting Radha", fecha: "c. 1750–60", tecnica: "Temple", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1936.685", palabra: "distraction" }
+    ] },
+    { id: "sorpresa", titulo: "Sorpresa", nombre: "sorpresa", art: 'la', pron: 'la', rueda: true, color: '#84cbeb', claro: false, palabras: ["surprise", "surprised"], obras: [
+    { id: "sorpresa1", img: "obras/e/sorpresa-1.jpg", autor: "Heinrich Aldegrever", origen: "Alemania", titulo: "Susanna Surprised by the Elders, from The Story of Susanna", fecha: "1555", tecnica: "Grabado a buril", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/50", palabra: "surprise" },
+    { id: "sorpresa2", img: "obras/e/sorpresa-2.jpg", autor: "Nicolas-François Chifflart", origen: "Francia", titulo: "Surprise", fecha: "1865", tecnica: "Aguafuerte", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/2023.18.9", palabra: "surprise" },
+    { id: "sorpresa3", img: "obras/e/sorpresa-3.jpg", autor: "Giovanni Domenico Tiepolo", origen: "Italia", titulo: "Satyr Surprising a Satyress", fecha: "1759/91", tecnica: "Tinta", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/107922", palabra: "surprise" },
+    { id: "sorpresa4", img: "obras/e/sorpresa-4.jpg", autor: "Autoría desconocida", origen: "Norte de la India", titulo: "Taking of the toll, Dana-Lila", fecha: "c. 1760", tecnica: "Temple", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/2018.86", palabra: "surprise" }
+    ] },
+    { id: "asombro", titulo: "Asombro", nombre: "asombro", art: 'el', pron: 'lo', rueda: true, color: '#3fa7da', claro: false, palabras: ["amazement", "wonder"], obras: [
+    { id: "asombro1", img: "obras/e/asombro-1.jpg", autor: "Autoría desconocida", origen: "India mogol", titulo: "A Man Dips His Hand into a Cauldron as Ladies of the Harem Stand in Amazement: A Page from a…", fecha: "c. 1600", tecnica: "Temple", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/2013.307", palabra: "amazement" },
+    { id: "asombro2", img: "obras/e/asombro-2.jpg", autor: "James Gillray", origen: "Inglaterra", titulo: "Tales of Wonder!", fecha: "published February 1, 1802", tecnica: "Aguatinta", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/61485", palabra: "wonder" },
+    { id: "asombro3", img: "obras/e/asombro-3.jpg", autor: "A. J. Defehrt", origen: "Francia", titulo: "Drawing: Expressions of Emotion (Wonder, Love, Veneration, Rapture), from Encyclopédie", fecha: "1762/77", tecnica: "Aguafuerte", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/148253", palabra: "wonder" },
+    { id: "asombro4", img: "obras/e/asombro-4.jpg", autor: "Joseph I Saunders", origen: "Inglaterra", titulo: "Alexander Jonston in the character of Gibby in \"The Wonder\"", fecha: "1774", tecnica: "Mezzotinta", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1944.273", palabra: "wonder" }
+    ] },
+    { id: "decepcion", titulo: "Decepción", nombre: "decepción", art: 'la', pron: 'la', rueda: true, color: '#c4dbf2', claro: false, palabras: ["disappointment", "disappointed"], obras: [
+    { id: "decepcion1", img: "obras/e/decepcion-1.jpg", autor: "José Guadalupe Posada", origen: "México", titulo: "The Disappointment Suffered by Don Chepito", fecha: "n.d.", tecnica: "Grabado a buril", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/52319", palabra: "disappointment" },
+    { id: "decepcion2", img: "obras/e/decepcion-2.jpg", autor: "S. W. Fores", origen: "Inglaterra", titulo: "Disappointed Dandies", fecha: "published 1819", tecnica: "Aguafuerte", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/89792", palabra: "disappointed" },
+    { id: "decepcion3", img: "obras/e/decepcion-3.jpg", autor: "Peter De Wint", origen: "Inglaterra", titulo: "Neath Abbey", fecha: "c. 1840s", tecnica: "Acuarela", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/2005.198", palabra: "disappointed" },
+    { id: "decepcion4", img: "obras/e/decepcion-4.jpg", autor: "Claude Monet", origen: "Francia", titulo: "Cliff Walk at Pourville", fecha: "1882", tecnica: "Óleo sobre lienzo", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/14620", palabra: "disappointment" }
+    ] },
+    { id: "melancolia", titulo: "Melancolía", nombre: "melancolía", art: 'la', pron: 'la', rueda: true, color: '#c5d0ee', claro: false, palabras: ["melancholy", "melancholia"], obras: [
+    { id: "melancolia1", img: "obras/e/melancolia-1.jpg", autor: "Odilon Redon", origen: "Francia", titulo: "Melancholy", fecha: "c. 1868", tecnica: "Lápiz", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1927.299", palabra: "melancholy" },
+    { id: "melancolia2", img: "obras/e/melancolia-2.jpg", autor: "Joseph-Marie Vien", origen: "Francia", titulo: "Sweet Melancholy", fecha: "1756", tecnica: "Óleo sobre lienzo", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1996.1", palabra: "melancholy" },
+    { id: "melancolia3", img: "obras/e/melancolia-3.jpg", autor: "Constant Mayer", origen: "Estados Unidos", titulo: "Love's Melancholy", fecha: "1866", tecnica: "Óleo sobre lienzo", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/131884", palabra: "melancholy" },
+    { id: "melancolia4", img: "obras/e/melancolia-4.jpg", autor: "Edvard Munch", origen: "Noruega", titulo: "Melancholy III", fecha: "1902", tecnica: "Xilografía en color", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/111369", palabra: "melancholy" }
+    ] },
+    { id: "tristeza", titulo: "Tristeza", nombre: "tristeza", art: 'la', pron: 'la', rueda: true, color: '#8c9fdd', claro: false, palabras: ["sadness", "sorrow"], obras: [
+    { id: "tristeza1", img: "obras/e/tristeza-1.jpg", autor: "Eduardus Jacobus", origen: "Reino Unido", titulo: "Sadness", fecha: "after 1698", tecnica: "Lápiz", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/2971", palabra: "sadness" },
+    { id: "tristeza2", img: "obras/e/tristeza-2.jpg", autor: "A. J. Defehrt", origen: "Francia", titulo: "Drawing: Expressions of Emotion (Laughter, Weeping, Compassion, Sadness), from Encyclopédie", fecha: "1762/77", tecnica: "Aguafuerte", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/148254", palabra: "sadness" },
+    { id: "tristeza3", img: "obras/e/tristeza-3.jpg", autor: "Martin Schongauer", origen: "Alemania", titulo: "Christ as the Man of Sorrows between the Virgin and St. John", fecha: "1470–75", tecnica: "Grabado a buril", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1939.67", palabra: "sorrow" },
+    { id: "tristeza4", img: "obras/e/tristeza-4.jpg", autor: "Joseph-Marie Vien", origen: "Francia", titulo: "Sweet Melancholy", fecha: "1756", tecnica: "Óleo sobre lienzo", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1996.1", palabra: "sadness" }
+    ] },
+    { id: "afliccion", titulo: "Aflicción", nombre: "aflicción", art: 'la', pron: 'la', rueda: true, color: '#4f66be', claro: true, palabras: ["grief", "mourning"], obras: [
+    { id: "afliccion1", img: "obras/e/afliccion-1.jpg", autor: "Autoría desconocida", origen: "Oeste de la India", titulo: "Queen Trishala's Grief and Happiness, Folio 29 (recto), from a Kalpa-sutra", fecha: "c. 1475–1500", tecnica: "Temple", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1932.119.29.a", palabra: "grief" },
+    { id: "afliccion2", img: "obras/e/afliccion-2.jpg", autor: "Honoré-Victorin Daumier", origen: "Francia", titulo: "“- Eh! my Didine, have we danced enough? - Oh, don't mention it any more, I am completely worn…", fecha: "1842", tecnica: "Litografía", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/76345", palabra: "grief" },
+    { id: "afliccion3", img: "obras/e/afliccion-3.jpg", autor: "George Romney", origen: "Inglaterra", titulo: "Mater Dolorosa (Mourning Mother)", fecha: "1776", tecnica: "Lápiz", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1970.338", palabra: "mourning" },
+    { id: "afliccion4", img: "obras/e/afliccion-4.jpg", autor: "Jacopo da Empoli", origen: "Italia", titulo: "Portrait of a Noblewoman Dressed in Mourning", fecha: "c. 1600", tecnica: "Óleo sobre lienzo", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/11390", palabra: "mourning" }
+    ] },
+    { id: "remordimiento", titulo: "Remordimiento", nombre: "remordimiento", art: 'el', pron: 'lo', rueda: true, color: '#d0ccee', claro: false, palabras: ["remorse", "repentance"], obras: [
+    { id: "remordimiento1", img: "obras/e/remordimiento-1.jpg", autor: "Nicolas Lavreince", origen: "Francia", titulo: "Le Repentir Tardif (The Tardy Repentance)", fecha: "c. 1760-1790", tecnica: "Aguafuerte", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/30305", palabra: "repentance" },
+    { id: "remordimiento2", img: "obras/e/remordimiento-2.jpg", autor: "Lucas Cranach the Elder", origen: "Alemania", titulo: "The Penitence of Saint John Chrysostom", fecha: "1509", tecnica: "Grabado a buril", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/13612", palabra: "remorse" },
+    { id: "remordimiento3", img: "obras/e/remordimiento-3.jpg", autor: "Hua Yan", origen: "China", titulo: "Layered Peaks and Splashing Waterfall: Portrait of Hua Yan as a Young Man", fecha: "1705", tecnica: "Rollo colgante", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/2001.120", palabra: "remorse" },
+    { id: "remordimiento4", img: "obras/e/remordimiento-4.jpg", autor: "Autoría desconocida", origen: "India", titulo: "The cat attacks the mice which disturb the lion, from a Tuti-nama (Tales of a Parrot):…", fecha: "c. 1560", tecnica: "Temple", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1962.279.115.b", palabra: "remorse" }
+    ] },
+    { id: "aburrimiento", titulo: "Aburrimiento", nombre: "aburrimiento", art: 'el', pron: 'lo', rueda: true, color: '#dcc8ee', claro: false, palabras: ["boredom", "ennui"], obras: [
+    { id: "aburrimiento1", img: "obras/e/aburrimiento-1.jpg", autor: "Honoré Daumier", origen: "Francia", titulo: "Holiday Train: Ten Degrees of Boredom and Bad Mood", fecha: "1862, printed 1920", tecnica: "Xilografía", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1921.1493", palabra: "boredom" },
+    { id: "aburrimiento2", img: "obras/e/aburrimiento-2.jpg", autor: "Jean-Jacques Flipart", origen: "Francia", titulo: "Contest for the Prize for the Study of Heads and Expression", fecha: "1763, based on a drawing from 1761", tecnica: "Aguafuerte", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/201534", palabra: "boredom" },
+    { id: "aburrimiento4", img: "obras/e/aburrimiento-4.jpg", autor: "Henri de Toulouse-Lautrec", origen: "Francia", titulo: "Elles: The Seated Clown, Mlle Cha-u-Ka-o", fecha: "1896", tecnica: "Litografía en color", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1925.1204.2", palabra: "boredom" }
+    ] },
+    { id: "asco", titulo: "Asco", nombre: "asco", art: 'el', pron: 'lo', rueda: true, color: '#b592dc', claro: false, palabras: ["disgust", "disgusted"], obras: [
+    { id: "asco1", img: "obras/e/asco-1.jpg", autor: "Honoré-Victorin Daumier", origen: "Francia", titulo: "“- Incredible... but we now have to give the exact weight! - and we can no longer sell bones…", fecha: "1856", tecnica: "Litografía", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/84571", palabra: "disgust" },
+    { id: "asco2", img: "obras/e/asco-2.jpg", autor: "Pieter van der Heyden", origen: "Flandes", titulo: "Big Fish Eat Little Fish", fecha: "1557", tecnica: "Aguafuerte", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/233437", palabra: "disgust" },
+    { id: "asco3", img: "obras/e/asco-3.jpg", autor: "Paul Gauguin", origen: "Francia", titulo: "The Large Tree", fecha: "1891", tecnica: "Óleo sobre lienzo", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1975.263", palabra: "disgust" },
+    { id: "asco4", img: "obras/e/asco-4.jpg", autor: "Autoría desconocida", origen: "India mogol", titulo: "The prince rejects the amorous advances of the king’s handmaiden, from a Tuti-nama (Tales of a…", fecha: "c. 1560", tecnica: "Temple", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1962.279.55.b", palabra: "disgust" }
+    ] },
+    { id: "aversion", titulo: "Aversión", nombre: "aversión", art: 'la', pron: 'la', rueda: true, color: '#8a58c2', claro: true, palabras: ["loathing", "repulsion"], obras: [
+    { id: "aversion1", img: "obras/e/aversion-1.jpg", autor: "Alessandro Magnasco", origen: "Italia", titulo: "Theodosius Repulsed from the Church by Saint Ambrose", fecha: "c. 1705", tecnica: "Óleo sobre lienzo", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/12891", palabra: "repulsion" },
+    { id: "aversion2", img: "obras/e/aversion-2.jpg", autor: "Master I.A.M. of Zwolle", origen: "Países Bajos", titulo: "The Last Supper", fecha: "c. 1485", tecnica: "Grabado a buril", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/82199", palabra: "repulsion" }
+    ] },
+    { id: "desprecio", titulo: "Desprecio", nombre: "desprecio", art: 'el', pron: 'lo', rueda: true, color: '#e9c5d6', claro: false, palabras: ["contempt", "scorn"], obras: [
+    { id: "desprecio1", img: "obras/e/desprecio-1.jpg", autor: "George Cruikshank", origen: "Inglaterra", titulo: "As It Ought to Be or The Ladies Trying a Contemptible Scoundrel for a \"Breach of Promise\" from…", fecha: "1850, printed c. 1880", tecnica: "Aguafuerte", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/222554", palabra: "contempt" },
+    { id: "desprecio2", img: "obras/e/desprecio-2.jpg", autor: "Veronese (Paolo Caliari)", origen: "Italia", titulo: "Allegory of Love: Scorn", fecha: "n.d.", tecnica: "Gouache", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/114670", palabra: "scorn" },
+    { id: "desprecio3", img: "obras/e/desprecio-3.jpg", autor: "William Blake", origen: "Inglaterra", titulo: "The Book of Job: Pl. 10, The just upright man is laughted to scorn", fecha: "1825", tecnica: "Grabado a buril", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1966.397", palabra: "scorn" },
+    { id: "desprecio4", img: "obras/e/desprecio-4.jpg", autor: "Thomas Couture", origen: "Francia", titulo: "Pierrot in Criminal Court", fecha: "c. 1864–70", tecnica: "Óleo sobre tabla", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1980.250", palabra: "contempt" }
+    ] },
+    { id: "enfado", titulo: "Enfado", nombre: "enfado", art: 'el', pron: 'lo', rueda: true, color: '#f5c2be', claro: false, palabras: ["annoyance", "quarrel"], obras: [
+    { id: "enfado1", img: "obras/e/enfado-1.jpg", autor: "Katsushika Hokusai", origen: "Japón", titulo: "Chinese and Tartar Boys Quarreling over a Game of Go", fecha: "c. 1790", tecnica: "Xilografía", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/86971", palabra: "quarrel" },
+    { id: "enfado2", img: "obras/e/enfado-2.jpg", autor: "Autoría desconocida", origen: "India mogol", titulo: "The three suitors again begin to quarrel among themselves for the hand of the devotee’s…", fecha: "c. 1560", tecnica: "Temple", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1962.279.147.a", palabra: "quarrel" },
+    { id: "enfado3", img: "obras/e/enfado-3.jpg", autor: "Manuel Manilla", origen: "México", titulo: "Quarrel between Mother-in-law and Son-in-law", fecha: "n.d.", tecnica: "Aguafuerte", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/49408", palabra: "quarrel" },
+    { id: "enfado4", img: "obras/e/enfado-4.jpg", autor: "Autoría desconocida", origen: "Noroeste de la India", titulo: "Krishna and Radha Quarreling: Shatha Nayaka, from a Rasikapriya", fecha: "c. 1680", tecnica: "Temple", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/2018.158", palabra: "quarrel" }
+    ] },
+    { id: "ira", titulo: "Ira", nombre: "ira", art: 'la', pron: 'la', rueda: true, color: '#ea8a83', claro: false, palabras: ["anger", "wrath"], obras: [
+    { id: "ira1", img: "obras/e/ira-1.jpg", autor: "Eduardus Jacobus", origen: "Reino Unido", titulo: "Anger", fecha: "after 1698", tecnica: "Lápiz", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/2947", palabra: "anger" },
+    { id: "ira2", img: "obras/e/ira-2.jpg", autor: "Autoría desconocida", origen: "India mogol", titulo: "The pious man’s wife offers the seven-colored bird as food to her lover, but not finding its…", fecha: "c. 1560", tecnica: "Temple", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1962.279.335.b", palabra: "anger" },
+    { id: "ira3", img: "obras/e/ira-3.jpg", autor: "Gabriel Jacques de Saint-Aubin", origen: "Francia", titulo: "\"The Anger of Neptune\" Fountain", fecha: "1767", tecnica: "Aguafuerte", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/182149", palabra: "anger" },
+    { id: "ira4", img: "obras/e/ira-4.jpg", autor: "James Ensor", origen: "Bélgica", titulo: "The Seven Deadly Sins: Anger", fecha: "1904", tecnica: "Aguafuerte", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1971.108.3", palabra: "anger" }
+    ] },
+    { id: "furia", titulo: "Furia", nombre: "furia", art: 'la', pron: 'la', rueda: true, color: '#d9483f', claro: true, palabras: ["fury", "rage"], obras: [
+    { id: "furia1", img: "obras/e/furia-1.jpg", autor: "John Flaxman", origen: "Inglaterra", titulo: "Amphion and Zethus Delivering their Mother Antiope from the Fury of Dirce and Lycus", fecha: "1789", tecnica: "Lápiz", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/217215", palabra: "fury" },
+    { id: "furia2", img: "obras/e/furia-2.jpg", autor: "Francisco de Goya", origen: "España", titulo: "The Proverbs: The Folly of Fury", fecha: "1864", tecnica: "Aguatinta", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1928.102.6", palabra: "fury" },
+    { id: "furia3", img: "obras/e/furia-3.jpg", autor: "Honoré-Victorin Daumier", origen: "Francia", titulo: "Mr. Prudhomme: “- Obnoxious waves.... don't you know whom you are carrying in this moment?...…", fecha: "1859", tecnica: "Litografía", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/61184", palabra: "fury" },
+    { id: "furia4", img: "obras/e/furia-4.jpg", autor: "Gujarati", origen: "India mogol", titulo: "A woman asks her lover to leave her house, brandishing his sword and feigning rage in order to…", fecha: "c. 1560", tecnica: "Temple", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1962.279.58.a", palabra: "rage" }
+    ] },
+    { id: "agresividad", titulo: "Agresividad", nombre: "agresividad", art: 'la', pron: 'la', rueda: true, color: '#f7ccb7', claro: false, palabras: ["aggression", "fight"], obras: [
+    { id: "agresividad1", img: "obras/e/agresividad-1.jpg", autor: "Henri Rousseau", origen: "Francia", titulo: "Fight Between a Tiger and a Buffalo", fecha: "1908", tecnica: "Óleo sobre lienzo", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1949.186", palabra: "fight" },
+    { id: "agresividad2", img: "obras/e/agresividad-2.jpg", autor: "Jacques Bellange", origen: "Francia", titulo: "Two Beggars Fighting", fecha: "1612–16", tecnica: "Punta seca", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/6072", palabra: "fight" },
+    { id: "agresividad3", img: "obras/e/agresividad-3.jpg", autor: "Winslow Homer", origen: "Estados Unidos", titulo: "The Cock Fight", fecha: "1885", tecnica: "Acuarela", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/99603", palabra: "fight" },
+    { id: "agresividad4", img: "obras/e/agresividad-4.jpg", autor: "Autoría desconocida", origen: "Norte de la India", titulo: "Pradyumna and Samvara fight with maces, from the \"Large Basohli Bhagavata Purana\"", fecha: "c. 1760–65", tecnica: "Temple", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1960.184", palabra: "fight" }
+    ] },
+    { id: "interes", titulo: "Interés", nombre: "interés", art: 'el', pron: 'lo', rueda: true, color: '#f9d6b0', claro: false, palabras: ["curiosity", "interest"], obras: [
+    { id: "interes1", img: "obras/e/interes-1.jpg", autor: "José Guadalupe Posada", origen: "México", titulo: "Very Interesting News", fecha: "1910", tecnica: "Aguafuerte", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/52185", palabra: "interest" },
+    { id: "interes2", img: "obras/e/interes-2.jpg", autor: "Autoría desconocida", origen: "Japón", titulo: "Maize and Cockscombs", fecha: "mid 17th century", tecnica: "Tinta", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/11272", palabra: "curiosity" },
+    { id: "interes3", img: "obras/e/interes-3.jpg", autor: "Martin Schongauer", origen: "Alemania", titulo: "An Elephant with Howdah", fecha: "c. 1485", tecnica: "Grabado a buril", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1927.199", palabra: "curiosity" },
+    { id: "interes4", img: "obras/e/interes-4.jpg", autor: "Salvator Rosa", origen: "Italia", titulo: "Scenes of Witchcraft", fecha: "c. 1645–49", tecnica: "Óleo sobre lienzo", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1977.37", palabra: "curiosity" }
+    ] },
+    { id: "anticipacion", titulo: "Anticipación", nombre: "anticipación", art: 'la', pron: 'la', rueda: true, color: '#f3ae6b', claro: false, palabras: ["anticipation", "waiting"], obras: [
+    { id: "anticipacion1", img: "obras/e/anticipacion-1.jpg", autor: "Hilaire Germain Edgar Degas", origen: "Francia", titulo: "Waiting", fecha: "c. 1879", tecnica: "Monotipo", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/7111", palabra: "waiting" },
+    { id: "anticipacion2", img: "obras/e/anticipacion-2.jpg", autor: "Autoría desconocida", origen: "Norte de la India", titulo: "A heroine waiting for her lover: Vasakasajja Nayika, from the \"Nurpur\" Rasikapriya", fecha: "c. 1750", tecnica: "Temple", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/2018.116", palabra: "waiting" },
+    { id: "anticipacion3", img: "obras/e/anticipacion-3.jpg", autor: "Zha Shibiao", origen: "China", titulo: "Landscape Album in Various Styles: Shibiao Waiting for the Moon", fecha: "1684", tecnica: "Hoja de álbum", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1955.37.12", palabra: "waiting" },
+    { id: "anticipacion4", img: "obras/e/anticipacion-4.jpg", autor: "Honoré-Victorin Daumier", origen: "Francia", titulo: "The Waiting Hall", fecha: "1839", tecnica: "Litografía", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/63479", palabra: "waiting" }
+    ] },
+    { id: "vigilancia", titulo: "Vigilancia", nombre: "vigilancia", art: 'la', pron: 'la', rueda: true, color: '#e8822b', claro: false, palabras: ["vigilance", "sentinel"], obras: [
+    { id: "vigilancia1", img: "obras/e/vigilancia-1.jpg", autor: "Henry Ward Ranger", origen: "Estados Unidos", titulo: "The Lone Sentinel", fecha: "1895", tecnica: "Óleo sobre lienzo", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1942.121", palabra: "sentinel" },
+    { id: "vigilancia2", img: "obras/e/vigilancia-2.jpg", autor: "Autoría desconocida", origen: "India mogol", titulo: "The sentinel in the employ of the Shah of Tabaristan prepares to sacrifice his son to the ghost…", fecha: "c. 1560", tecnica: "Temple", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1962.279.16.a", palabra: "sentinel" },
+    { id: "vigilancia3", img: "obras/e/vigilancia-3.jpg", autor: "Jean François Millet", origen: "Francia", titulo: "The Vigil", fecha: "1856", tecnica: "Aguafuerte", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/49809", palabra: "vigilance" },
+    { id: "vigilancia4", img: "obras/e/vigilancia-4.jpg", autor: "Pierre Guérin", origen: "Francia", titulo: "The Vigilant Man", fecha: "1816", tecnica: "Litografía", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/39991", palabra: "vigilance" }
+    ] },
+    { id: "optimismo", titulo: "Optimismo", nombre: "optimismo", art: 'el', pron: 'lo', rueda: true, color: '#f8e0a0', claro: false, palabras: ["optimism", "hope"], obras: [
+    { id: "optimismo1", img: "obras/e/optimismo-1.jpg", autor: "Henry Raeburn", origen: "Escocia", titulo: "Portrait of Hugh Hope", fecha: "c. 1810", tecnica: "Óleo sobre lienzo", museo: CLEVELAND, ficha: "https://www.clevelandart.org/art/1991.133", palabra: "hope" },
+    { id: "optimismo3", img: "obras/e/optimismo-3.jpg", autor: "Master of the E-Series Tarocchi", origen: "Italia", titulo: "Hope, plate 39 from Genii and Virtues", fecha: "c. 1465", tecnica: "Grabado a buril", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/122263", palabra: "hope" },
+    { id: "optimismo4", img: "obras/e/optimismo-4.jpg", autor: "George Cruikshank", origen: "Inglaterra", titulo: "England's Only Hope Departing", fecha: "published December 2, 1817", tecnica: "Aguafuerte", museo: CHICAGO, ficha: "https://www.artic.edu/artworks/89880", palabra: "hope" }
+    ] },
+    { id: 'ansiedad', titulo: 'Ansiedad', nombre: 'ansiedad', art: 'la', pron: 'la', rueda: false, palabras: ['anxiety', 'anguish'], obras: [
+    { id: 'munch', img: 'obras/munch-anxiety.jpg', autor: 'Edvard Munch', origen: 'Noruega', titulo: 'Anxiety', fecha: '1896', tecnica: 'Xilografía', museo: CHICAGO, ficha: 'https://www.artic.edu/artworks/79346', palabra: 'anxiety' },
+    { id: 'klee', img: 'obras/klee-god-of-war.jpg', autor: 'Paul Klee', origen: 'Alemania', titulo: 'God of War', fecha: '1937', tecnica: 'Gouache y temple', museo: CLEVELAND, ficha: 'https://www.clevelandart.org/art/1992.278', palabra: 'anxiety' },
+    { id: 'utka', img: 'obras/utka-nayika.jpg', autor: 'Autoría desconocida', origen: 'Norte de la India, reinos pahari', titulo: 'The heroine who waits anxiously for her absent lover (Utka Nayika)', fecha: 'c. 1800', tecnica: 'Temple a la goma sobre papel', museo: CLEVELAND, ficha: 'https://www.clevelandart.org/art/1932.118', palabra: 'anxiety' },
+    { id: 'klinger', img: 'obras/klinger-anxieties.jpg', autor: 'Max Klinger', origen: 'Alemania', titulo: 'Anxieties', fecha: '1880', tecnica: 'Aguafuerte', museo: CLEVELAND, ficha: 'https://www.clevelandart.org/art/1971.50.7', palabra: 'anxiety' },
+    { id: 'homer', img: 'obras/homer-watcher.jpg', autor: 'Winslow Homer', origen: 'Estados Unidos', titulo: 'The Watcher, Tynemouth', fecha: '1882', tecnica: 'Acuarela', museo: CHICAGO, ficha: 'https://www.artic.edu/artworks/16840', palabra: 'anxiety' },
+    { id: 'chae', img: 'obras/chae-official.jpg', autor: 'Chae Yongshin', origen: 'Corea', titulo: 'Portrait of a Government Official', fecha: '1921', tecnica: 'Tinta y color sobre seda', museo: CLEVELAND, ficha: 'https://www.clevelandart.org/art/2020.259', palabra: 'anxiety' },
+    { id: 'hofer', img: 'obras/hofer-window.jpg', autor: 'Karl Hofer', origen: 'Alemania', titulo: 'At the Window II', fecha: 'c. 1923', tecnica: 'Litografía', museo: CLEVELAND, ficha: 'https://www.clevelandart.org/art/1931.269', palabra: 'anxiety' },
+    { id: 'guillaumin', img: 'obras/guillaumin-self-portrait.jpg', autor: 'Armand Guillaumin', origen: 'Francia', titulo: 'Self-Portrait', fecha: 'c. 1872–74', tecnica: 'Óleo sobre lienzo', museo: CLEVELAND, ficha: 'https://www.clevelandart.org/art/1980.266', palabra: 'anxiety' },
+    { id: 'barlach', img: 'obras/barlach-hope-despair.jpg', autor: 'Ernst Barlach', origen: 'Alemania', titulo: 'Hope and Despair II', fecha: '1931', tecnica: 'Litografía', museo: CLEVELAND, ficha: 'https://www.clevelandart.org/art/1953.344', palabra: 'anguish' },
+    { id: 'corinth', img: 'obras/corinth-self-portrait.jpg', autor: 'Lovis Corinth', origen: 'Alemania', titulo: 'Self-Portrait', fecha: '1920–21', tecnica: 'Aguafuerte al barniz blando', museo: CLEVELAND, ficha: 'https://www.clevelandart.org/art/2017.272', palabra: 'anxiety' }
+    ] }
+  ];
+  // Concepto en curso, sus obras y sus preguntas (PROVISIONALES: frases de la autora, a la espera de preguntas.json).
+  var C, OBRAS, PREGUNTAS;
+
+  // Nuestro museo: piezas de muestra, escritas para el ejemplo. No son de personas reales.
+  var DONADAS = [
+    { id: 'ej01', emocion: 'alegria', nombre: "El primer café del día", porque: "Huele a que todo puede empezar.", autor: '', ejemplo: true },
+    { id: 'ej02', emocion: 'alegria', nombre: "Mi perro esperándome en la puerta", porque: "Siempre me recibe como si volviera de un viaje enorme.", autor: '', ejemplo: true },
+    { id: 'ej03', emocion: 'serenidad', nombre: "La luz de media tarde en el pasillo", porque: "No hace falta que pase nada.", autor: '', ejemplo: true },
+    { id: 'ej04', emocion: 'confianza', nombre: "La llave que le dejo a mi vecina", porque: "Sé que no hará falta, pero me tranquiliza.", autor: '', ejemplo: true },
+    { id: 'ej05', emocion: 'confianza', nombre: "Un mensaje de «llego en cinco minutos»", porque: "Y llega.", autor: '', ejemplo: true },
+    { id: 'ej06', emocion: 'aceptacion', nombre: "Las manos de mi abuela", porque: "Dicen todo lo que ha hecho.", autor: '', ejemplo: true },
+    { id: 'ej07', emocion: 'miedo', nombre: "El ruido de la escalera por la noche", porque: "Cada crujido tiene su historia.", autor: '', ejemplo: true },
+    { id: 'ej08', emocion: 'miedo', nombre: "Un número desconocido que llama dos veces", porque: "No contesto, pero no lo olvido.", autor: '', ejemplo: true },
+    { id: 'ej09', emocion: 'temor', nombre: "La tarde antes de una revisión médica", porque: "Todo es normal y aun así.", autor: '', ejemplo: true },
+    { id: 'ej10', emocion: 'sorpresa', nombre: "Una carta en el buzón entre las facturas", porque: "Era de alguien a quien no veía desde hace años.", autor: '', ejemplo: true },
+    { id: 'ej11', emocion: 'sorpresa', nombre: "Dinero olvidado en un abrigo viejo", porque: "Poco, pero era mío sin saberlo.", autor: '', ejemplo: true },
+    { id: 'ej12', emocion: 'distraccion', nombre: "Mirar por la ventana del autobús", porque: "Veinte minutos sin pensar en nada.", autor: '', ejemplo: true },
+    { id: 'ej13', emocion: 'tristeza', nombre: "La silla vacía en la mesa", porque: "Nadie la ha movido.", autor: '', ejemplo: true },
+    { id: 'ej14', emocion: 'tristeza', nombre: "Una lista de canciones que ya no puedo escuchar", porque: "Cada canción trae a una persona.", autor: '', ejemplo: true },
+    { id: 'ej15', emocion: 'melancolia', nombre: "Un domingo de lluvia sin planes", porque: "Está bien estar un poco triste.", autor: '', ejemplo: true },
+    { id: 'ej16', emocion: 'asco', nombre: "Un táper olvidado en el fondo de la nevera", porque: "Ya tenía vida propia.", autor: '', ejemplo: true },
+    { id: 'ej17', emocion: 'asco', nombre: "El pelo en el desagüe de la ducha", porque: "Nadie lo cuenta, pero todos lo sabemos.", autor: '', ejemplo: true },
+    { id: 'ej18', emocion: 'aburrimiento', nombre: "La sala de espera con una revista de hace años", porque: "Leí hasta los anuncios.", autor: '', ejemplo: true },
+    { id: 'ej19', emocion: 'ira', nombre: "El vecino que arrastra los muebles a las once", porque: "Cada noche, la misma silla.", autor: '', ejemplo: true },
+    { id: 'ej20', emocion: 'ira', nombre: "Un atasco con el depósito en reserva", porque: "Me entran ganas de gritarle a la radio.", autor: '', ejemplo: true },
+    { id: 'ej21', emocion: 'enfado', nombre: "Un mensaje que solo dice «ok.»", porque: "Duele más que un insulto.", autor: '', ejemplo: true },
+    { id: 'ej22', emocion: 'anticipacion', nombre: "La maleta hecha la noche anterior", porque: "Ya estoy un poco allí.", autor: '', ejemplo: true },
+    { id: 'ej23', emocion: 'anticipacion', nombre: "Esperar el timbre de la pizza", porque: "Cada paso en el rellano podría ser el suyo.", autor: '', ejemplo: true },
+    { id: 'ej24', emocion: 'interes', nombre: "Un libro prestado con notas a lápiz", porque: "Quiero saber quién era la persona que subrayó.", autor: '', ejemplo: true }
+  ];
+  // Preguntas de cierre. Son las mismas que datos/preguntas.json (que manda si existe).
+  // Elegidas entre líneas de investigación sobre cuerpo, emoción y experiencia estética; no son escalas validadas.
+  var PREG_BASE = [
+  {
+    "clave": "cuerpo",
+    "texto": "¿En qué parte del cuerpo notas {laC}?",
+    "ayuda": "El pecho, el estómago, las manos… Cualquier sitio vale.",
+    "base": "Mapas corporales de las emociones (Nummenmaa et al., 2014) e interocepción (Mehling et al., 2012)."
+  },
+  {
+    "clave": "palabras",
+    "texto": "Sin usar la palabra «{C}», ¿cómo lo dirías con tus palabras?",
+    "ayuda": "Una imagen, una comparación o una frase corta.",
+    "base": "Poner nombre a lo que se siente reduce la respuesta de la amígdala (Lieberman et al., 2007)."
+  },
+  {
+    "clave": "recuerdo",
+    "texto": "¿Qué recuerdo te ha despertado?",
+    "ayuda": "Una escena, un olor, una persona.",
+    "base": "Pregunta de la autora. La experiencia estética intensa se asocia con la red neuronal por defecto, ligada a lo autorreferencial (Vessel et al., 2012)."
+  },
+  {
+    "clave": "conmueve",
+    "texto": "¿Qué pieza te conmueve más? ¿Qué tiene de ti?",
+    "ayuda": "La que más te mueva, aunque no sepas explicar por qué.",
+    "base": "Lo que conmueve es muy personal y activa regiones de relevancia personal (Vessel et al., 2012). Sentirse conmovido es una emoción intensa de activación baja o media, a menudo mezcla de alegría y tristeza (Menninghaus et al., 2015)."
+  },
+  {
+    "clave": "curiosidad",
+    "texto": "¿Qué te gustaría saber que todavía no sabes?",
+    "ayuda": "De una pieza, de ti o de lo que sientes.",
+    "base": "La curiosidad nace de la brecha entre lo que se sabe y lo que se quiere saber (Loewenstein, 1994; Kidd y Hayden, 2015)."
+  },
+  {
+    "clave": "otra",
+    "texto": "¿Por qué otra persona podría interpretarla de manera diferente?",
+    "ayuda": "A cada persona le mueven cosas distintas.",
+    "base": "Pregunta de la autora. Los juicios estéticos son muy individuales: lo que conmueve cambia mucho de una persona a otra (Vessel et al., 2012)."
+  }
+];
+  var PREG_FINAL = {"texto": "Escribe el texto de tu exposición", "ayuda": "Dos o tres frases. Es lo que se leerá al entrar."};
+  var PREG_LISTA = PREG_BASE;
+  var TOTAL = 7, MINIMO = 3, ACOPIO = 20, PESO_MAX = 40 * 1048576;
+  // Bienvenida: se enseña la primera vez. Textos PROVISIONALES, con las frases de la autora y las ideas del manual
+  // «Curaduría en un museo. Nociones básicas» dichas con palabras propias. En la app irán en un archivo editable.
+  var BIENVENIDA = [
+    { titulo: 'El museo de las cosas simples', rotulo: true, texto: ['Tu vida también merece una exposición.', 'Antes de empezar, cuatro ideas. Se leen en un minuto.'] },
+    { titulo: 'Qué es un museo', texto: ['Un museo guarda cosas, las estudia y las enseña.', 'Lo que hay dentro no está ahí por ser caro o antiguo. Está porque alguien decidió que merecía cuidarse y mirarse junto a otras cosas.'] },
+    { titulo: 'Para qué sirve', texto: ['Sirve para pararse a mirar. Una cosa que pasaba de largo se queda delante de ti el tiempo que haga falta.', 'Se dice que el museo ya no guarda el arte de hoy, que ya no es el lugar de la contemplación. Puede ser que nada sea arte o que lo sea todo. Este quiere ser el museo del todo.'] },
+    { titulo: 'Qué cabe aquí', texto: ['El museo de la vida cotidiana: un audio, una conversación de WhatsApp, el perro del vecino, una publicación de Instagram, Munch, los Beatles, Frida Kahlo, Van Gogh…', 'Haz una curaduría de tu día a día.'] },
+    { titulo: 'Qué necesitas para ser curadora', texto: ['Curar viene de cuidar. No hace falta título ni saber de arte.'], lista: ['Una idea que te guíe.', 'Elegir qué entra y qué se queda fuera.', 'Decidir qué va al lado de qué.', 'Contarlo con palabras sencillas.'] }
+  ];
+  var PASOS = [['inicio', 'Ruleta'], ['piezas', 'Reunir'], ['elegir', 'Elegir'], ['orden', 'Ordenar'], ['pensar', 'Escribir'], ['sala', 'Estética'], ['expo', 'Mirar'], ['cartel', 'Compartir']];
+  // Estéticas de exposición (nombres y descripciones provisionales).
+  var ESTETICAS = [
+    { id: 'sala', nombre: 'Sala', desc: 'Pared neutra y cartela de museo. Clara u oscura, según tu móvil.' },
+    { id: 'gabinete', nombre: 'Gabinete', desc: 'Pared verde, marco dorado y cartela de marfil, como una sala de museo antiguo.' },
+    { id: 'buenosdias', nombre: 'Buenos días', desc: 'Letra de felicitación, rosa y dorado, como las imágenes que llegan por WhatsApp.' },
+    { id: 'fotocopia', nombre: 'Fotocopia', desc: 'Rotulador, máquina de escribir y blanco y negro, como un fanzine.' },
+    { id: 'rosa', nombre: 'Rosa milenial', desc: 'Cuadrícula, rosa pastel y esquinas redondas.' },
+    { id: 'acido', nombre: 'Verde ácido', desc: 'Letra enorme en minúsculas sobre verde lima.' }
+  ];
+
+  /* ---------- Estado (solo en este navegador) ---------- */
+  var CLAVE = 'dieta-visual-prototipo-2', CLAVE_VIEJA = 'dieta-visual-prototipo-1';
+  function nuevo() {
+    return { paso: 'inicio', pregunta: 0, r: { que: '', significa: '', sientes: '' }, piezas: [], no: [], junto: {},
+      borrador: { url: '', nombre: '', habla: false, siente: false, porque: '' }, propuesta: null, vista: 0, estetica: 'sala', confirmar: false, error: '',
+      fuente: 'museos', uq: '', ufam: true, uver: 8, donar: { sel: {}, conNombre: false, conPorque: false, acepto: false, hecho: 0 } };
+  }
+  function cargar() {
+    var g = null;
+    try {
+      var t = localStorage.getItem(CLAVE);
+      if (t) g = JSON.parse(t);
+      else { var v = localStorage.getItem(CLAVE_VIEJA); if (v) g = { concepto: 'ansiedad', expos: { ansiedad: JSON.parse(v) } }; }
+    } catch (x) {}
+    if (!g || typeof g !== 'object' || !g.expos) g = { concepto: CONCEPTOS[0].id, expos: {} };
+    CONCEPTOS.forEach(function (c) {
+      var e = g.expos[c.id], b = nuevo(); if (!e || typeof e !== 'object') e = {};
+      for (var k in b) if (!(k in e)) e[k] = b[k];
+      e.confirmar = false; e.error = ''; if (e.paso === 'pensar' && !(e.piezas || []).length) e.paso = 'piezas'; g.expos[c.id] = e;
+    });
+    if (!g.expos[g.concepto]) g.concepto = CONCEPTOS[0].id;
+    if (typeof g.enInicio !== 'boolean') g.enInicio = g.expos[g.concepto].paso === 'inicio';
+    if (typeof g.bienvenida !== 'number') g.bienvenida = 0;
+    if (!Array.isArray(g.donaciones)) g.donaciones = [];
+    if (typeof g.nombreDonante !== 'string') g.nombreDonante = '';
+    g.enBienvenida = !g.vista; g.girando = false;
+    return g;
+  }
+  function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(G)); } catch (x) {} }
+  // G guarda todas las exposiciones; E es la del concepto en curso.
+  var G = cargar(), E;
+  // La ruleta siempre empieza sin girar: el resultado de otra vez no se arrastra.
+  function ruletaNueva() { G.tocada = null; G.tocadaEl = null; G.giro = 0; G.giroV = 2; G.familia = null; G.adentro = false; G.girando = false; }
+  ruletaNueva();
+  function usar(id) {
+    C = CONCEPTOS.filter(function (c) { return c.id === id; })[0] || CONCEPTOS[0];
+    G.concepto = C.id; E = G.expos[C.id]; OBRAS = C.obras;
+    var plant = function (s) { return String(s || '').replace(/\{laC\}/g, C.art + ' ' + C.nombre).replace(/\{deC\}/g, deC()).replace(/\{C\}/g, C.nombre); };
+    PREGUNTAS = PREG_LISTA.concat([{ clave: 'final', texto: PREG_FINAL.texto, ayuda: PREG_FINAL.ayuda }]).map(function (q) { return { clave: q.clave, texto: plant(q.texto), ayuda: q.ayuda || '' }; });
+  }
+  usar(G.concepto);
+
+  /* ---------- Utilidades ---------- */
+  var app = document.getElementById('app'), pasosEl = document.getElementById('pasos'), volverEl = document.getElementById('a-conceptos'), ayudaEl = document.getElementById('a-ayuda');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function obra(id) { for (var i = 0; i < OBRAS.length; i++) if (OBRAS[i].id === id) return OBRAS[i]; return null; }
+  function dominio(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (x) { return u; } }
+  function normalizar(u) {
+    u = (u || '').trim(); if (!u) return '';
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    try { var x = new URL(u); return (/^https?:$/.test(x.protocol) && x.hostname.indexOf('.') > 0) ? x.href : ''; } catch (e) { return ''; }
+  }
+  function deC() { return (C.art === 'el' ? 'del ' : 'de la ') + C.nombre; }
+  function relaciones(p) { var r = []; if (p.habla) r.push('Habla ' + deC()); if (p.siente) r.push('Me ' + C.pron + ' hace sentir'); return r; }
+  function nombreDe(p) { if (p.tipo === 'museo') { var o = obra(p.obra); return o.autor + ', ' + o.titulo; } return p.nombre || (p.url ? dominio(p.url) : 'Sin título'); }
+  function siguienteObra() {
+    for (var i = 0; i < OBRAS.length; i++) {
+      var id = OBRAS[i].id, usada = E.no.indexOf(id) >= 0;
+      for (var j = 0; j < E.piezas.length && !usada; j++) if (E.piezas[j].obra === id) usada = true;
+      if (!usada) return OBRAS[i];
+    }
+    return null;
+  }
+  // Lo recogido se guarda todo en E.piezas; en la exposición solo entran las que no se han dejado fuera.
+  function dentro() { return E.piezas.filter(function (p) { return p.dentro !== false; }); }
+  function reordenar(ids) {
+    var m = {}; E.piezas.forEach(function (p) { m[p.id] = p; });
+    var resto = E.piezas.filter(function (p) { return ids.indexOf(p.id) < 0; });
+    E.piezas = ids.map(function (i) { return m[i]; }).filter(Boolean).concat(resto);
+  }
+  var cinta = '<span class="cinta">Provisional</span>';
+  // El logo: una pantufla. Los mismos trazos sirven para la página y para el cartel.
+  var LOGO_TRAZOS = [['M 13.4 3.2 C 20.4 2.3 25.0 6.8 25.8 13.7 C 26.6 19.7 25.1 23.9 25.7 28.9 C 26.5 35.8 25.5 44.0 18.6 44.8 C 11.6 45.7 8.7 38.0 7.8 31.1 C 7.2 26.1 4.7 22.4 4.0 16.4 C 3.1 9.5 6.5 4.0 13.4 3.2 Z', 1.7], ['M 6.0 24.2 C 10.6 29.2 22.5 27.7 25.8 21.8', 1.7], ['M 11.5 36.6 C 12.4 39.6 14.6 41.3 18.1 40.9 C 21.5 40.4 23.3 38.2 23.4 35.2', 1.44], ['M 46.6 3.2 C 53.5 4.0 56.9 9.5 56.0 16.4 C 55.3 22.4 52.8 26.1 52.2 31.1 C 51.3 38.0 48.4 45.7 41.4 44.8 C 34.5 44.0 33.5 35.8 34.3 28.9 C 34.9 23.9 33.4 19.7 34.2 13.7 C 35.0 6.8 39.6 2.3 46.6 3.2 Z', 1.7], ['M 34.2 21.8 C 37.5 27.7 49.4 29.2 54.0 24.2', 1.7], ['M 36.6 35.2 C 36.7 38.2 38.5 40.4 41.9 40.9 C 45.4 41.3 47.6 39.6 48.5 36.6', 1.44]];
+  var LOGO = '<svg class="logo" viewBox="0 0 60 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
+    LOGO_TRAZOS.map(function (z) { return '<path d="' + z[0] + '" stroke-width="' + z[1] + '"/>'; }).join('') + '</svg>';
+
+  /* Fotos propias: se guardan solo en este dispositivo (IndexedDB), reducidas para que ocupen poco. */
+  var VACIA = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+  var FOTOS = {}, FOTO = null, BD = null;   // FOTOS: id de pieza -> dirección de la imagen; FOTO: la del formulario
+  function abrirBD() {
+    if (BD) return BD;
+    BD = new Promise(function (ok, mal) {
+      try {
+        var r = indexedDB.open('dieta-visual-prototipo', 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore('fotos'); };
+        r.onsuccess = function () { ok(r.result); }; r.onerror = function () { mal(r.error); };
+      } catch (x) { mal(x); }
+    });
+    return BD;
+  }
+  function conFotos(modo, fn) {
+    return abrirBD().then(function (bd) {
+      return new Promise(function (ok, mal) {
+        var tx = bd.transaction('fotos', modo), r = fn(tx.objectStore('fotos'));
+        tx.oncomplete = function () { ok(r && r.result); }; tx.onerror = tx.onabort = function () { mal(tx.error); };
+      });
+    });
+  }
+  function guardarFoto(id, blob) { conFotos('readwrite', function (s) { return s.put(blob, id); }).catch(function () {}); }
+  function borrarFoto(id) {
+    if (FOTOS[id]) { try { URL.revokeObjectURL(FOTOS[id]); } catch (x) {} delete FOTOS[id]; }
+    conFotos('readwrite', function (s) { return s.delete(id); }).catch(function () {});
+  }
+  function cargarFotos() {
+    CONCEPTOS.forEach(function (c) {
+      G.expos[c.id].piezas.forEach(function (p) {
+        if (!p.foto || FOTOS[p.id]) return;
+        conFotos('readonly', function (s) { return s.get(p.id); }).then(function (blob) {
+          if (!blob) return;
+          FOTOS[p.id] = URL.createObjectURL(blob);
+          var els = document.querySelectorAll('[data-foto="' + p.id + '"]');
+          for (var i = 0; i < els.length; i++) els[i].src = FOTOS[p.id];
+        }).catch(function () {});
+      });
+    });
+  }
+  function cargarFotosDonadas() {
+    G.donaciones.forEach(function (d) {
+      var clave = 'don-' + d.id; if (!d.foto || FOTOS[clave]) return;
+      conFotos('readonly', function (s) { return s.get(clave); }).then(function (blob) {
+        if (!blob) return; FOTOS[clave] = URL.createObjectURL(blob);
+        var els = document.querySelectorAll('[data-foto="' + clave + '"]'); for (var i = 0; i < els.length; i++) els[i].src = FOTOS[clave];
+      }).catch(function () {});
+    });
+  }
+  function copiarFoto(origen, destino) {
+    conFotos('readonly', function (s) { return s.get(origen); }).then(function (blob) {
+      if (!blob) return; guardarFoto(destino, blob); FOTOS[destino] = URL.createObjectURL(blob);
+      var els = document.querySelectorAll('[data-foto="' + destino + '"]'); for (var i = 0; i < els.length; i++) els[i].src = FOTOS[destino];
+    }).catch(function () {});
+  }
+  function reducir(archivo) {
+    return new Promise(function (ok, mal) {
+      var url = URL.createObjectURL(archivo), im = new Image();
+      im.onload = function () {
+        var f = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.naturalWidth * f)); c.height = Math.max(1, Math.round(im.naturalHeight * f));
+        var x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { if (b) ok(b); else mal(new Error('imagen')); }, 'image/jpeg', 0.85);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); mal(new Error('imagen')); };
+      im.src = url;
+    });
+  }
+  function medioDe(a) {
+    var tipo = a.type || '', n = (a.name || '').toLowerCase();
+    if (/^image\//.test(tipo) || /\.(jpe?g|png|gif|webp|heic|heif|avif)$/.test(n)) return 'imagen';
+    if (/^video\//.test(tipo) || /\.(mp4|mov|m4v|webm|3gp)$/.test(n)) return 'video';
+    if (/^audio\//.test(tipo) || /\.(mp3|m4a|aac|ogg|oga|opus|wav|amr)$/.test(n)) return 'audio';
+    return '';
+  }
+  function medioPieza(p) { return p.medio || 'imagen'; }
+  // Cómo se cuelga una pieza propia: imagen o vídeo en la pared; audio, enlace o palabras, en un marco con su nombre.
+  function colgada(p) {
+    var m = p.foto ? medioPieza(p) : '', dir = FOTOS[p.id] || '', quien = esc(nombreDe(p));
+    if (m === 'imagen') return '<figure class="pared"><img data-foto="' + esc(p.id) + '" src="' + (dir || VACIA) + '" alt="' + quien + '"></figure>';
+    if (m === 'video') return '<figure class="pared"><video data-foto="' + esc(p.id) + '"' + (dir ? ' src="' + dir + '"' : '') + ' controls playsinline preload="metadata" aria-label="' + quien + '"></video></figure>';
+    if (m !== 'audio' && p.url && embebible(p.url)) return '<figure class="pared">' + embedHTML(p.url) + '</figure>';
+    return '<div class="pared"><div class="marco"><p class="sitio">' + quien + '</p>' +
+      (m === 'audio' ? '<audio data-foto="' + esc(p.id) + '"' + (dir ? ' src="' + dir + '"' : '') + ' controls preload="metadata" aria-label="' + quien + '"></audio>'
+        : (p.url ? '<p class="nota">En la app, aquí se verá la pieza. En este prototipo se abre aparte.<br><a href="' + esc(p.url) + '" target="_blank" rel="noopener">Abrir la pieza</a></p>' : '')) +
+      '</div></div>';
+  }
+  // Publicaciones de otras plataformas: se muestran con su visor oficial. Si no carga (sin conexión, bloqueado), queda el enlace.
+  function embebible(url) {
+    return /^https?:\/\/(www\.)?instagram\.com\/(p|reel|tv)\/[\w-]+/i.test(url) || /^https?:\/\/(www\.)?instagram\.com\/[\w.]+\/?(\?.*)?$/i.test(url) || /tiktok\.com\/@[\w.]+\/video\/\d+/i.test(url);
+  }
+  function embedHTML(url) {
+    var enlace = '<a href="' + esc(url) + '" target="_blank" rel="noopener">Abrir la pieza</a>';
+    if (/instagram\.com/i.test(url)) return '<div class="embebido"><blockquote class="instagram-media" data-instgrm-permalink="' + esc(url) + '" data-instgrm-version="14" style="max-width:540px;width:100%;margin:0 auto"><p class="nota">' + enlace + '</p></blockquote></div>';
+    var tk = url.match(/tiktok\.com\/@[\w.]+\/video\/(\d+)/i);
+    if (tk) return '<div class="embebido"><blockquote class="tiktok-embed" cite="' + esc(url) + '" data-video-id="' + tk[1] + '" style="max-width:605px;min-width:288px"><section><p class="nota">' + enlace + '</p></section></blockquote></div>';
+    return '';
+  }
+  function cargarEmbebidos() {
+    try {
+      if (document.querySelector('.instagram-media')) {
+        if (window.instgrm && window.instgrm.Embeds) window.instgrm.Embeds.process();
+        else if (!document.getElementById('ig-embed')) { var s = document.createElement('script'); s.id = 'ig-embed'; s.async = true; s.src = 'https://www.instagram.com/embed.js'; document.body.appendChild(s); }
+      }
+      if (document.querySelector('.tiktok-embed') && !document.getElementById('tt-embed')) { var u = document.createElement('script'); u.id = 'tt-embed'; u.async = true; u.src = 'https://www.tiktok.com/embed.js'; document.body.appendChild(u); }
+    } catch (x) {}
+  }
+  function mini(p) {
+    if (p.tipo === 'museo') return '<img class="mini" src="' + obra(p.obra).img + '" alt="">';
+    if (p.foto && medioPieza(p) === 'imagen') return '<img class="mini" data-foto="' + esc(p.id) + '" src="' + (FOTOS[p.id] || VACIA) + '" alt="">';
+    if (p.foto) return '<span class="mini" aria-hidden="true">' + (medioPieza(p) === 'video' ? '▶' : '♪') + '</span>';
+    return '<span class="mini" aria-hidden="true">' + (p.url ? '↗' : '·') + '</span>';
+  }
+  function procedencia(p) { if (p.tipo === 'donada') return 'Nuestro museo · ' + (p.autor ? p.autor : 'una persona'); return p.tipo === 'museo' ? obra(p.obra).museo : (p.url ? dominio(p.url) : (p.foto ? { imagen: 'Foto tuya', video: 'Vídeo tuyo', audio: 'Audio tuyo' }[medioPieza(p)] : 'Cosa tuya')); }
+  function fichas(prefijo, d) {
+    return '<fieldset class="campo"><legend class="leyenda">Qué hace esta pieza</legend><div class="fichas">' +
+      '<button type="button" class="ficha" id="' + prefijo + '-habla" data-ficha="' + prefijo + '.habla" aria-pressed="' + !!d.habla + '">Habla ' + deC() + '</button>' +
+      '<button type="button" class="ficha" id="' + prefijo + '-siente" data-ficha="' + prefijo + '.siente" aria-pressed="' + !!d.siente + '">Me ' + C.pron + ' hace sentir</button>' +
+      '</div><small>Puede ser una cosa, la otra o las dos.</small></fieldset>';
+  }
+
+  /* ---------- Pantallas ---------- */
+  var V = {};
+
+  V.bienvenida = function () {
+    var i = Math.max(0, Math.min(G.bienvenida, BIENVENIDA.length - 1)), b = BIENVENIDA[i], ultima = i === BIENVENIDA.length - 1;
+    return '<section class="pantalla">' +
+      (i === 0 ? LOGO.replace('class="logo"', 'class="logo logo-grande"') : '') +
+      '<div class="encabezado">' + cinta + '<h1 class="' + (b.rotulo ? 'rotulo' : 'pregunta') + '" tabindex="-1">' + b.titulo + '</h1></div>' +
+      '<div class="sala-texto">' + b.texto.map(function (x) { return '<p>' + x + '</p>'; }).join('') + '</div>' +
+      (b.lista ? '<ul class="ideas">' + b.lista.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
+      '<div class="botones"><button class="boton" data-accion="' + (ultima ? 'bv-fin' : 'bv-sig') + '">' + (ultima ? 'Empezar' : 'Seguir') + '</button>' +
+      (i ? '<button class="enlace" data-accion="bv-ant">Atrás</button>' : '') +
+      (ultima ? '' : '<button class="enlace" data-accion="bv-fin">Saltar</button>') + '</div>' +
+      '</section>';
+  };
+
+  // La rueda dibujada como una flor: ocho pétalos (las primarias) con tres franjas de intensidad,
+  // y entre pétalo y pétalo la emoción que mezcla a las dos vecinas. Gira entre las ocho primarias.
+  function ruedaDatos() { return CONCEPTOS.filter(function (c) { return c.rueda; }); }
+  function familiaDe(id) { var rs = ruedaDatos(); for (var i = 0; i < rs.length; i++) if (rs[i].id === id) return Math.floor(i / 4); return -1; }
+  function ruedaSVG() {
+    var rs = ruedaDatos(), R = 158, R1 = 52, R2 = 100, RF = 172, n = 8, s = '', gr = Math.PI / 180;
+    var pet = 'M0 0L' + (-R * 0.245).toFixed(1) + ' ' + (-R * 0.59).toFixed(1) + 'Q' + (-R * 0.27).toFixed(1) + ' ' + (-R * 0.86).toFixed(1) + ' 0 ' + (-R) +
+      'Q' + (R * 0.27).toFixed(1) + ' ' + (-R * 0.86).toFixed(1) + ' ' + (R * 0.245).toFixed(1) + ' ' + (-R * 0.59).toFixed(1) + 'Z';
+    function tinta(c) { return c.claro ? '#ffffff' : '#1b2224'; }
+    function radial(c, x, tam) { return '<text transform="rotate(-90)" x="' + x + '" y="' + (tam * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + tam + '" fill="' + tinta(c) + '">' + c.titulo.toUpperCase() + '</text>'; }
+    for (var f = 0; f < n; f++) {   // fondos: la emoción intermedia entre este pétalo y el siguiente
+      var a0 = (f * 45 - 90) * gr, a1 = a0 + 45 * gr;
+      s += '<path d="M0 0L' + (RF * Math.cos(a0)).toFixed(2) + ' ' + (RF * Math.sin(a0)).toFixed(2) + 'A' + RF + ' ' + RF + ' 0 0 1 ' + (RF * Math.cos(a1)).toFixed(2) + ' ' + (RF * Math.sin(a1)).toFixed(2) + 'Z" fill="' + rs[f * 4 + 3].color + '"/>';
+    }
+    for (f = 0; f < n; f++) {
+      var leve = rs[f * 4], media = rs[f * 4 + 1], fuerte = rs[f * 4 + 2], mezcla = rs[f * 4 + 3];
+      s += '<g transform="rotate(' + (f * 45) + ')">' +
+        '<path d="' + pet + '" fill="' + leve.color + '"/><path d="' + pet + '" fill="' + media.color + '" clip-path="url(#rd-c2)"/><path d="' + pet + '" fill="' + fuerte.color + '" clip-path="url(#rd-c1)"/>' +
+        '<g clip-path="url(#rd-pet)" fill="none" stroke="#ffffff" stroke-width="1.6"><circle r="' + R1 + '"/><circle r="' + R2 + '"/></g>' +
+        '<path d="' + pet + '" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<text x="0" y="' + (-(R1 + R2) / 2 + 2.8) + '" text-anchor="middle" font-size="7.6" fill="' + tinta(media) + '">' + media.titulo.toUpperCase() + '</text>' +
+        radial(leve, (R2 + R) / 2 - 3, 6.6) + radial(fuerte, R1 / 2 + 5, 6.1) + '</g>' +
+        '<g transform="rotate(' + (f * 45 + 22.5) + ')">' + radial(mezcla, 143, 6) + '</g>';
+    }
+    return '<svg class="rueda-svg" viewBox="-176 -190 352 366" role="img" aria-label="Rueda de las emociones: ocho emociones primarias, cada una con tres intensidades, y ocho emociones intermedias">' +
+      '<defs><clipPath id="rd-c1"><circle r="' + R1 + '"/></clipPath><clipPath id="rd-c2"><circle r="' + R2 + '"/></clipPath><clipPath id="rd-pet"><path d="' + pet + '"/></clipPath></defs>' +
+      '<g id="rueda-g" style="transform: rotate(' + (G.giro || 0) + 'deg)">' + s + '<circle r="4.5" fill="#ffffff"/></g>' +
+      '<path class="rueda-flecha" d="M-10 -189L10 -189L0 -168Z"/></svg>';
+  }
+  V.inicio = function () {
+    var rs = ruedaDatos(), toca = G.tocada ? rs.filter(function (c) { return c.id === G.tocada; })[0] : null, e = toca ? G.expos[toca.id] : null;
+    var fam = toca ? (typeof G.familia === 'number' ? G.familia : familiaDe(toca.id)) : -1;
+    if (toca && G.giroV !== 2) { G.giro = 360 - fam * 45; G.giroV = 2; G.familia = fam; }
+    var prim = toca ? rs[fam * 4 + 1] : null, hechas = CONCEPTOS.filter(function (c) { return G.expos[c.id].paso !== 'inicio'; }), desde = '', matices = [];
+    try { if (toca && G.tocadaEl) desde = new Date(G.tocadaEl).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }); } catch (x) {}
+    if (toca) {
+      var ant = rs[((fam + 7) % 8) * 4 + 1], sig = rs[((fam + 1) % 8) * 4 + 1];
+      matices = [[prim, 'la que te ha tocado'], [rs[fam * 4], 'más leve'], [rs[fam * 4 + 2], 'más fuerte'],
+        [rs[((fam + 7) % 8) * 4 + 3], 'entre ' + ant.nombre + ' y ' + prim.nombre], [rs[fam * 4 + 3], 'entre ' + prim.nombre + ' y ' + sig.nombre]];
+    }
+    return '<section class="pantalla">' +
+      (toca
+        ? '<p class="antetitulo">' + (toca.id === prim.id ? 'Te ha tocado' : 'Te tocó ' + prim.nombre + ' y has seguido hasta') + '</p><div class="encabezado"><h1 class="rotulo" tabindex="-1">' + toca.titulo + '</h1></div>'
+        : '<p class="antetitulo">El museo de las cosas simples</p><div class="encabezado">' + cinta + '<h1 class="rotulo" tabindex="-1">¿Qué emoción te toca?</h1></div>') +
+      '<div class="ruleta">' + ruedaSVG() + '</div>' +
+      (toca
+        ? '<p class="texto">Recoge a lo largo de la semana, o lo que tardes, las cosas que te lleven a esa emoción. Con ellas vas a montar una exposición.</p>' +
+          (desde ? '<p class="nota">Es tu emoción desde el ' + desde + '.</p>' : '') +
+          '<div class="botones"><button class="boton" id="a-empezar" data-concepto="' + toca.id + '">' + (e.paso === 'inicio' ? 'Empezar' : 'Seguir con ' + toca.nombre) + '</button>' +
+          '<button class="boton hueco" id="a-adentro" data-accion="adentro" aria-expanded="' + !!G.adentro + '">Adentrarme más en la emoción</button></div>' +
+          (G.adentro ? '<div class="bloque"><p class="texto">Puedes quedarte con ' + prim.art + ' ' + prim.nombre + ' o adentrarte en sus matices.</p><ul class="conceptos">' + matices.map(function (m) {
+            return '<li><button class="concepto matiz" id="matiz-' + m[0].id + '" data-matiz="' + m[0].id + '" aria-pressed="' + (m[0].id === toca.id) + '"><span class="punto" style="background:' + m[0].color + '"></span><span>' + m[0].titulo + '</span><span>' + m[1] + '</span></button></li>';
+          }).join('') + '</ul></div>' : '') +
+          '<div class="botones"><button class="enlace" id="a-girar" data-accion="girar">Girar otra vez (solo en el prototipo)</button></div>'
+        : '<p class="texto">Gira la ruleta. La emoción que salga será la tuya esta semana, o lo que tardes.</p>' +
+          '<div class="botones"><button class="boton" id="a-girar" data-accion="girar">Girar la ruleta</button></div>') +
+      (hechas.length ? '<div class="bloque"><p class="antetitulo">Tus exposiciones</p><ul class="conceptos">' + hechas.map(function (c) {
+        return '<li><button class="concepto" id="concepto-' + c.id + '" data-concepto="' + c.id + '"><span>' + c.titulo + '</span><span>' + ((G.expos[c.id].paso === 'expo' || G.expos[c.id].paso === 'cartel') ? 'Montada' : 'En marcha') + '</span></button></li>';
+      }).join('') + '</ul></div>' : '') +
+      '</section>';
+  };
+
+  V.pensar = function () {
+    var q = PREGUNTAS[E.pregunta], ultima = E.pregunta === PREGUNTAS.length - 1;
+    return '<section class="pantalla">' +
+      '<p class="antetitulo">' + C.titulo + '</p>' +
+      '<div class="encabezado">' + cinta + '<h1 class="pregunta" tabindex="-1"><label for="respuesta">' + q.texto + '</label></h1></div>' +
+      '<div class="campo"><textarea id="respuesta" data-campo="r.' + q.clave + '" placeholder="' + esc(q.ayuda || 'Escribe sin prisa.') + '">' + esc(E.r[q.clave]) + '</textarea>' +
+      '<small>' + (q.clave === 'final' ? 'Es lo primero que se lee al entrar en tu exposición.' : 'Si no te apetece contestar, sigue.') + '</small></div>' +
+      '<div class="botones"><button class="boton" data-accion="' + (ultima ? 'a-sala' : 'pregunta-sig') + '">Seguir</button>' +
+      '<button class="enlace" data-accion="pregunta-ant">Volver</button></div>' +
+      '</section>';
+  };
+
+  V.piezas = function () {
+    var b = E.borrador, n = E.piezas.length, propias = E.piezas.filter(function (p) { return p.tipo !== 'museo'; });
+    var lista = E.piezas.length ? '<ul class="lista">' + E.piezas.map(function (p) {
+      return '<li>' + mini(p) + '<div><p class="nombre">' + esc(nombreDe(p)) + '</p><p class="dato">' + esc(procedencia(p)) +
+        (relaciones(p).length ? ' · ' + esc(relaciones(p).join(' · ')) : '') + '</p></div>' +
+        '<button class="quitar" data-quitar="' + esc(p.id) + '">Quitar</button></li>';
+    }).join('') + '</ul>' : '';
+    return '<section class="pantalla">' +
+      '<div class="encabezado"><h1 class="pregunta" tabindex="-1">Tus piezas</h1></div>' +
+      '<p class="texto">Mínimo tres, y vale cualquier cosa: un audio, una conversación de WhatsApp, el perro del vecino, una publicación de Instagram, un cuadro. Pueden hablar ' + deC() + ' o hacérte' + C.pron + ' sentir.</p>' +
+      lista +
+      '<form class="bloque" id="form-pieza" novalidate>' +
+      '<div class="campo"><span class="leyenda" id="l-foto">Foto, vídeo o audio</span>' +
+      (FOTO ? '<div class="vista-foto">' + (FOTO.medio === 'imagen' ? '<img src="' + FOTO.url + '" alt="La foto que has elegido">'
+          : '<span class="mini" aria-hidden="true">' + (FOTO.medio === 'video' ? '▶' : '♪') + '</span><span class="dato-archivo">' + esc(FOTO.nombre || (FOTO.medio === 'video' ? 'Vídeo elegido' : 'Audio elegido')) + '</span>') +
+        '<button type="button" class="enlace" data-accion="quitar-foto">Quitar</button></div>' : '') +
+      '<label class="boton hueco subir"><span>' + (FOTO ? 'Cambiar el archivo' : 'Subir un archivo') + '</span><input id="p-foto" type="file" accept="image/*,video/*,audio/*" aria-labelledby="l-foto"></label>' +
+      '<small>Se queda en este móvil. No se sube a ningún sitio.</small></div>' +
+      '<div class="campo"><label for="p-url">Enlace, si lo tiene</label><input id="p-url" type="url" inputmode="url" autocomplete="off" data-campo="borrador.url" placeholder="https://…" value="' + esc(b.url) + '"></div>' +
+      '<div class="campo"><label for="p-nombre">Cómo la llamas</label><input id="p-nombre" type="text" autocomplete="off" data-campo="borrador.nombre" placeholder="Qué es, de quién es o @cuenta" value="' + esc(b.nombre) + '"></div>' +
+      fichas('borrador', b) +
+      (E.error ? '<p class="error" role="alert">' + esc(E.error) + '</p>' : '') +
+      '<div class="botones"><button type="submit" class="boton hueco">Añadir pieza</button></div>' +
+      '</form>' +
+      '<div class="bloque"><p class="texto">Tu exposición también puede invitar a obras de museo.</p>' +
+      '<div class="botones"><button class="boton hueco" data-ir="museos">¿Y en el museo?</button></div></div>' +
+      '<div class="bloque"><div class="botones"><button class="boton" data-ir="elegir"' + (n < MINIMO ? ' disabled' : '') + '>Seguir</button>' +
+      (n < MINIMO ? '<button class="enlace" data-ir="elegir">Seguir con menos (solo en el prototipo)</button>' : '') +
+      '<button class="enlace" data-accion="a-inicio">Volver a la ruleta</button></div>' +
+      '<p class="nota">' + (n < MINIMO ? 'Hacen falta al menos tres cosas. ' : '') + 'Puedes recoger de más: luego eliges cuáles entran.</p></div>' +
+      '</section>';
+  };
+
+  V.museoClasico = function () {
+    var n = E.piezas.length, o = n >= ACOPIO ? null : siguienteObra();
+    var cabeza = '<div class="encabezado"><h1 class="pregunta" tabindex="-1">¿Y en el museo?</h1></div>';
+    if (n >= ACOPIO) {
+      return '<section class="pantalla">' + cabeza + '<p class="texto">Ya has recogido veinte cosas. Quita alguna si quieres invitar a otra.</p>' +
+        '<div class="botones"><button class="boton" data-ir="piezas">Volver a mis piezas</button></div></section>';
+    }
+    if (!o) {
+      return '<section class="pantalla">' + cabeza + '<p class="texto">No quedan más obras que enseñarte.</p>' +
+        '<div class="botones"><button class="boton" data-ir="piezas">Volver a mis piezas</button><button class="enlace" data-accion="repetir-museos">Volver a ver las descartadas</button></div></section>';
+    }
+    var pr = E.propuesta && E.propuesta.id === o.id ? E.propuesta : null;
+    var decide = pr
+      ? '<div class="bloque">' + fichas('propuesta', pr) +
+        '<div class="botones"><button class="boton" data-accion="colgar">Colgar en mi exposición</button><button class="enlace" data-accion="no-aceptar">Mejor no</button></div></div>'
+      : '<div class="botones"><button class="boton" data-accion="aceptar">Invitarla a mi exposición</button><button class="boton hueco" data-accion="descartar">Ver otra</button></div>';
+    return '<section class="pantalla">' + cabeza +
+      '<p class="texto">Esto guardan dos museos sobre ' + C.art + ' ' + C.nombre + '. Mira cada obra con calma e invita a las que quieras.</p>' +
+      '<div class="pieza"><figure class="pared"><img src="' + o.img + '" alt="' + esc(o.titulo + ', ' + o.autor) + '"></figure>' + cartelaMuseo(o, null) + '</div>' +
+      '<p class="nota">La app la ha encontrado buscando «' + esc(o.palabra) + '» en el catálogo del museo. No sabe qué muestra la imagen: eso lo decides tú.</p>' +
+      decide +
+      '<div class="botones"><button class="enlace" data-ir="piezas">Volver a mis piezas</button></div>' +
+      '</section>';
+  };
+
+  V.elegir = function () {
+    var ps = E.piezas, n = dentro().length, vale = n >= MINIMO && n <= TOTAL;
+    if (!ps.length) return '<section class="pantalla"><div class="encabezado"><h1 class="pregunta" tabindex="-1">Elegir</h1></div><p class="texto">Todavía no has recogido nada.</p><div class="botones"><button class="boton" data-ir="piezas">Añadir piezas</button></div></section>';
+    return '<section class="pantalla">' +
+      '<div class="encabezado"><h1 class="pregunta" tabindex="-1">Elegir</h1></div>' +
+      '<p class="texto">Quédate con pocas y buenas: entre tres y siete. Lo que dejes fuera no se borra. De cada una que entre, di por qué la eliges: será su cartela.</p>' +
+      '<ul class="lista">' + ps.map(function (p) {
+        var si = p.dentro !== false;
+        return '<li' + (si ? '' : ' class="fuera"') + '>' + mini(p) + '<div><p class="nombre">' + esc(nombreDe(p)) + '</p><p class="dato">' + esc(procedencia(p)) + '</p></div>' +
+          '<button class="ficha" id="el-' + esc(p.id) + '" data-dentro="' + esc(p.id) + '" aria-pressed="' + si + '">' + (si ? 'Entra' : 'Fuera') + '</button>' +
+          (si ? '<div class="campo junto"><label for="por-' + esc(p.id) + '">¿Por qué la eliges?</label><textarea id="por-' + esc(p.id) + '" class="corto" data-porque="' + esc(p.id) + '" placeholder="Esta frase irá en su cartela.">' + esc(p.porque || '') + '</textarea></div>' : '') + '</li>';
+      }).join('') + '</ul>' +
+      '<p class="nota" role="status">' + (n === 1 ? 'Entra una pieza.' : 'Entran ' + n + ' piezas.') + (n > TOTAL ? ' Caben siete como mucho: deja fuera ' + (n - TOTAL) + '.' : '') + (n < MINIMO ? ' Hacen falta al menos tres.' : '') + '</p>' +
+      '<div class="botones"><button class="boton" data-ir="orden"' + (vale ? '' : ' disabled') + '>Seguir</button>' +
+      (n > 0 && n < MINIMO ? '<button class="enlace" data-ir="orden">Seguir con menos (solo en el prototipo)</button>' : '') +
+      '<button class="enlace" data-ir="piezas">Volver</button></div>' +
+      '</section>';
+  };
+
+  /* Nuestro museo: donar lo propio y buscar lo que han donado otras personas. */
+  function emocionDe(id) { return CONCEPTOS.filter(function (c) { return c.id === id; })[0]; }
+  function donablePieza(p) { return p.tipo === 'propia' && (p.foto || !p.url); }
+  function motivoNoDona(p) { return p.tipo === 'museo' ? 'Ya es de todos' : (p.tipo === 'donada' ? 'Ya era de Nuestro museo' : 'Los enlaces no son tuyos: no se donan'); }
+  function donadaPorId(id) { var t = DONADAS.concat(G.donaciones); for (var i = 0; i < t.length; i++) if (t[i].id === id) return t[i]; return null; }
+  function conmutadorFuente() {
+    return '<div class="fichas" role="group" aria-label="De dónde vienen las obras">' +
+      '<button type="button" class="ficha" id="f-museos" data-fuente="museos" aria-pressed="' + (E.fuente !== 'universal') + '">De los museos</button>' +
+      '<button type="button" class="ficha" id="f-universal" data-fuente="universal" aria-pressed="' + (E.fuente === 'universal') + '">Nuestro museo</button></div>';
+  }
+  V.museos = function () {
+    if (E.fuente === 'universal') return V.universal();
+    return V.museoClasico().replace('</h1></div>', '</h1></div>' + conmutadorFuente());
+  };
+  function visiblesU() {
+    var fam = familiaDe(C.id), q = (E.uq || '').trim().toLowerCase();
+    var todas = DONADAS.concat(G.donaciones.filter(function (d) { return d.estado === 'aprobada'; }));
+    return todas.filter(function (d) {
+      if (E.ufam && fam >= 0 && familiaDe(d.emocion) !== fam) return false;
+      if (!q) return true;
+      var e = emocionDe(d.emocion);
+      return (d.nombre + ' ' + (d.porque || '') + ' ' + (e ? e.titulo : '')).toLowerCase().indexOf(q) >= 0;
+    });
+  }
+  function fichaDon(d) {
+    var e = emocionDe(d.emocion), pr = E.propuesta && E.propuesta.id === 'u:' + d.id ? E.propuesta : null;
+    var ya = E.piezas.some(function (p) { return p.ref === d.id; }), clave = 'don-' + d.id;
+    var icono = d.foto && d.medio === 'imagen' ? '<img class="mini" data-foto="' + esc(clave) + '" src="' + (FOTOS[clave] || VACIA) + '" alt="">'
+      : '<span class="mini" aria-hidden="true">' + (d.foto ? (d.medio === 'video' ? '▶' : '♪') : '·') + '</span>';
+    return '<li class="don"><div class="don-cabeza">' + icono + '<div><p class="nombre">' + esc(d.nombre) + '</p><p class="dato">' + esc(e ? e.titulo : '') + ' · ' +
+      (d.autor ? 'Donada por ' + esc(d.autor) : 'Donada por una persona') + (d.ejemplo ? ' · <span class="ejemplo-etiqueta">ejemplo</span>' : ' · tuya') + '</p></div></div>' +
+      (d.porque ? '<p class="don-porque">«' + esc(d.porque) + '»</p>' : '') +
+      (pr ? '<div class="bloque">' + fichas('propuesta', pr) +
+          '<div class="botones"><button class="boton" data-accion="colgar">Colgar en mi exposición</button><button class="enlace" data-accion="no-aceptar">Mejor no</button></div></div>'
+        : (ya ? '<p class="nota">Ya está en tu exposición.</p>' : '<div class="botones"><button class="boton hueco" id="inv-' + esc(d.id) + '" data-invitar="' + esc(d.id) + '">Invitarla a mi exposición</button></div>')) + '</li>';
+  }
+  function resultadosU() {
+    var v = visiblesU(), n = v.length, ver = Math.min(n, E.uver || 8);
+    if (!n) return '<p class="nota">No hay nada para esa búsqueda. Prueba con otra palabra o mira todas las emociones.</p>';
+    return '<ul class="donadas">' + v.slice(0, ver).map(fichaDon).join('') + '</ul>' + (n > ver ? '<div class="botones"><button class="enlace" id="u-mas" data-accion="u-mas">Ver más (' + (n - ver) + ')</button></div>' : '');
+  }
+  V.universal = function () {
+    var fam = familiaDe(C.id);
+    return '<section class="pantalla">' +
+      '<div class="encabezado"><h1 class="pregunta" tabindex="-1">¿Y en el museo?</h1></div>' + conmutadorFuente() +
+      '<div class="encabezado">' + cinta.replace('Provisional', 'Ejemplo') + '</div>' +
+      '<p class="texto">Nuestro museo guarda lo que dona la gente: cosas simples, de dominio público, para que otras personas las inviten a sus exposiciones.</p>' +
+      '<p class="nota">Todavía nadie dona de verdad. Estas piezas son de muestra, para enseñar cómo sería.</p>' +
+      '<div class="campo"><label for="u-buscar">Buscar</label><input id="u-buscar" type="text" autocomplete="off" data-uq="1" placeholder="Una palabra, un olor, una cosa…" value="' + esc(E.uq) + '"></div>' +
+      (fam >= 0 ? '<div class="fichas"><button type="button" class="ficha" id="u-fam" data-opcion="ufam" aria-pressed="' + !!E.ufam + '">Solo emociones parecidas a ' + esc(C.nombre) + '</button></div>' : '') +
+      '<div id="u-resultados">' + resultadosU() + '</div>' +
+      '<div class="botones"><button class="boton hueco" data-ir="donaciones">Mis donaciones (' + G.donaciones.length + ')</button><button class="enlace" data-ir="piezas">Volver a mis piezas</button></div>' +
+      '</section>';
+  };
+  V.donar = function () {
+    var ps = dentro(), d = E.donar, sel = function (p) { return d.sel[p.id] !== false; }, n = ps.filter(donablePieza).filter(sel).length;
+    if (d.hecho) return '<section class="pantalla"><div class="encabezado"><h1 class="pregunta" tabindex="-1">Gracias</h1></div>' +
+      '<p class="texto">Has donado ' + d.hecho + (d.hecho === 1 ? ' obra' : ' obras') + ' a Nuestro museo. Están en revisión: nadie las verá hasta que se aprueben, y podrás retirarlas cuando quieras.</p>' +
+      '<p class="nota">En este ejemplo no hay nadie revisando. Puedes simular la aprobación desde «Mis donaciones».</p>' +
+      '<div class="botones"><button class="boton" data-ir="donaciones">Ver mis donaciones</button><button class="enlace" data-accion="a-final">Volver a mi exposición</button></div></section>';
+    return '<section class="pantalla"><p class="antetitulo">' + C.titulo + '</p>' +
+      '<div class="encabezado"><h1 class="pregunta" tabindex="-1">Donar a Nuestro museo</h1></div>' +
+      '<p class="texto">Lo que dones pasa a ser de todos, como en los demás museos. Solo se dona lo tuyo: fotos, audios, vídeos o palabras.</p>' +
+      '<ul class="lista">' + ps.map(function (p) {
+        var ok = donablePieza(p);
+        return '<li>' + mini(p) + '<div><p class="nombre">' + esc(nombreDe(p)) + '</p><p class="dato">' + esc(ok ? procedencia(p) : motivoNoDona(p)) + '</p></div>' +
+          (ok ? '<button class="ficha" id="dn-' + esc(p.id) + '" data-dona="' + esc(p.id) + '" aria-pressed="' + sel(p) + '">' + (sel(p) ? 'Dono' : 'No') + '</button>' : '<span></span>') + '</li>';
+      }).join('') + '</ul>' +
+      '<div class="bloque"><div class="fichas">' +
+        '<button type="button" class="ficha" id="dn-nombre" data-opcion="donar.conNombre" aria-pressed="' + !!d.conNombre + '">Con mi nombre</button>' +
+        '<button type="button" class="ficha" id="dn-porque" data-opcion="donar.conPorque" aria-pressed="' + !!d.conPorque + '">Con mi «¿por qué?»</button></div>' +
+        (d.conNombre ? '<div class="campo"><label for="dn-nombre-i">Tu nombre</label><input id="dn-nombre-i" type="text" autocomplete="off" data-donante="1" value="' + esc(G.nombreDonante) + '"></div>' : '<p class="nota">Sin nombre, aparecerá como «una persona».</p>') + '</div>' +
+      '<div class="bloque"><div class="fichas"><button type="button" class="ficha" id="dn-acepto" data-opcion="donar.acepto" aria-pressed="' + !!d.acepto + '">Esto es mío y lo dono a Nuestro museo</button></div>' +
+        '<p class="nota">Pasa a ser de dominio público (CC0). Nada se verá hasta que se revise, y podrás retirarlo cuando quieras.</p>' +
+        '<div class="botones"><button class="boton" id="donar-ahora" data-accion="donar-ahora"' + (d.acepto && n ? '' : ' disabled') + '>Donar' + (n ? ' (' + n + ')' : '') + '</button><button class="enlace" data-accion="a-final">Volver</button></div></div>' +
+      '</section>';
+  };
+  V.donaciones = function () {
+    var ds = G.donaciones;
+    return '<section class="pantalla"><div class="encabezado"><h1 class="pregunta" tabindex="-1">Mis donaciones</h1></div>' +
+      '<div class="encabezado">' + cinta.replace('Provisional', 'Ejemplo') + '</div>' +
+      (ds.length ? '<ul class="lista">' + ds.map(function (d) {
+        var e = emocionDe(d.emocion), clave = 'don-' + d.id;
+        var icono = d.foto && d.medio === 'imagen' ? '<img class="mini" data-foto="' + esc(clave) + '" src="' + (FOTOS[clave] || VACIA) + '" alt="">'
+          : '<span class="mini" aria-hidden="true">' + (d.foto ? (d.medio === 'video' ? '▶' : '♪') : '·') + '</span>';
+        return '<li>' + icono + '<div><p class="nombre">' + esc(d.nombre) + '</p><p class="dato">' + esc(e ? e.titulo : '') + ' · ' +
+          (d.estado === 'aprobada' ? 'En el museo: otras personas pueden verla' : 'En revisión: nadie la ve aún') + '</p>' +
+          (d.estado === 'revision' ? '<p><button class="enlace" data-aprobar="' + esc(d.id) + '">Simular que se aprueba (solo en el ejemplo)</button></p>' : '') +
+          '</div><button class="quitar" data-retirar="' + esc(d.id) + '">Retirar</button></li>';
+      }).join('') + '</ul>' : '<p class="texto">Todavía no has donado nada.</p>') +
+      '<div class="botones"><button class="boton hueco" data-accion="a-universal">Ir a Nuestro museo</button><button class="enlace" data-accion="a-final">Volver a mi exposición</button></div></section>';
+  };
+
+  function miniPuzle(p) {
+    if (p.tipo === 'museo') return '<img class="pz-img" src="' + obra(p.obra).img + '" alt="" draggable="false">';
+    if (p.foto && medioPieza(p) === 'imagen') return '<img class="pz-img" data-foto="' + esc(p.id) + '" src="' + (FOTOS[p.id] || VACIA) + '" alt="" draggable="false">';
+    return '<span class="pz-img pz-signo" aria-hidden="true">' + (p.foto ? (medioPieza(p) === 'video' ? '▶' : '♪') : (p.url ? '↗' : '·')) + '</span>';
+  }
+  V.orden = function () {
+    var ps = dentro();
+    if (!ps.length) return '<section class="pantalla"><div class="encabezado"><h1 class="pregunta" tabindex="-1">El recorrido</h1></div><p class="texto">Todavía no hay piezas.</p><div class="botones"><button class="boton" data-ir="piezas">Añadir piezas</button></div></section>';
+    return '<section class="pantalla">' +
+      '<div class="encabezado"><h1 class="pregunta" tabindex="-1">El recorrido</h1></div>' +
+      '<p class="texto">Mueve las piezas hasta que el orden te convenza. Se mirarán de izquierda a derecha y de arriba abajo.</p>' +
+      '<ol class="puzle" id="puzle">' + ps.map(function (p, i) {
+        return '<li class="pz" id="pz-' + esc(p.id) + '" data-id="' + esc(p.id) + '" tabindex="0" role="button" aria-roledescription="pieza que se puede mover" aria-label="' +
+          esc(nombreDe(p)) + ', lugar ' + (i + 1) + ' de ' + ps.length + '. Usa las flechas para moverla.">' + miniPuzle(p) + '<span class="pz-nombre">' + esc(nombreDe(p)) + '</span></li>';
+      }).join('') + '</ol>' +
+      '<p class="nota">Arrastra con el dedo. Con teclado, elige una pieza y usa las flechas.</p>' +
+      '<div class="botones"><button class="boton" data-ir="pensar">Seguir</button><button class="enlace" data-ir="elegir">Volver</button></div>' +
+      '</section>';
+  };
+
+  V.sala = function () {
+    return '<section class="pantalla">' +
+      '<div class="encabezado"><h1 class="pregunta" tabindex="-1">La estética</h1></div>' +
+      '<p class="texto">Elige cómo se ve tu exposición. Puedes cambiarla cuando quieras.</p>' +
+      '<ul class="esteticas">' + ESTETICAS.map(function (e) {
+        var si = E.estetica === e.id;
+        return '<li' + (si ? ' class="elegida"' : '') + '><button type="button" class="muestra" id="est-' + e.id + '" data-elegir="' + e.id + '"' +
+          (e.id === 'sala' ? '' : ' data-estetica="' + e.id + '"') + ' aria-pressed="' + si + '">' +
+          '<span class="m-obra" aria-hidden="true"></span><span class="m-rotulo">' + C.titulo + '</span>' +
+          '<span class="m-nombre">' + e.nombre + '</span><span class="m-desc">' + e.desc + '</span></button></li>';
+      }).join('') + '</ul>' +
+      '<div class="botones"><button class="boton" data-accion="abrir-expo">Abrir la exposición</button><button class="enlace" data-ir="pensar">Volver</button></div>' +
+      '</section>';
+  };
+
+  function cartelaMuseo(o, p) {
+    var rel = p ? relaciones(p) : [];
+    return '<div class="cartela"><p class="autor">' + esc(o.autor) + '</p>' +
+      '<p><i>' + esc(o.titulo) + '</i>, ' + esc(o.fecha) + '</p>' +
+      '<p class="dato">' + esc(o.tecnica) + ' · ' + esc(o.origen) + '</p>' +
+      '<p class="dato">' + esc(o.museo) + ' · dominio público (CC0) · <a href="' + o.ficha + '" target="_blank" rel="noopener">Ver en el museo</a></p>' +
+      (rel.length ? '<p class="rel">' + esc(rel.join(' · ')) + '</p>' : '') +
+      (p && p.porque ? '<p class="porque">' + esc(p.porque) + '</p>' : '') + '</div>';
+  }
+  function cartelaPropia(p) {
+    var rel = relaciones(p);
+    return '<div class="cartela"><p class="autor">' + esc(nombreDe(p)) + '</p>' +
+      '<p class="dato">' + esc(procedencia(p)) + (p.url && p.foto ? ' · <a href="' + esc(p.url) + '" target="_blank" rel="noopener">Abrir el enlace</a>' : '') + '</p>' +
+      (p.porqueDonante ? '<p class="dato">Dice su donante: «' + esc(p.porqueDonante) + '»</p>' : '') +
+      (rel.length ? '<p class="rel">' + esc(rel.join(' · ')) + '</p>' : '') +
+      (p.porque ? '<p class="porque">' + esc(p.porque) + '</p>' : '') + '</div>';
+  }
+
+  V.expo = function () {
+    var ps = dentro(), n = ps.length, v = Math.max(0, Math.min(E.vista, n + 1));
+    if (v === 0) {
+      var fin = (E.r.final || '').trim();
+      var partes = fin ? [fin] : PREGUNTAS.map(function (q) { return E.r[q.clave]; }).concat([E.r.que, E.r.significa, E.r.sientes]).map(function (x) { return (x || '').trim(); }).filter(Boolean);
+      return '<section class="pantalla">' +
+        '<p class="antetitulo">Exposición</p><h1 class="rotulo" tabindex="-1">' + C.titulo + '</h1>' +
+        '<div class="sala-texto">' + (partes.length ? partes.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('')
+          : '<p class="vacio">Aquí irá el texto de tu exposición.</p>') + '</div>' +
+        '<div class="botones"><button class="boton" data-accion="vista-sig">Entrar</button><button class="enlace" data-ir="orden">Salir</button></div>' +
+        '</section>';
+    }
+    if (v === n + 1) {
+      return '<section class="pantalla">' +
+        '<p class="antetitulo">' + C.titulo + '</p><h1 class="pregunta" tabindex="-1">Fin del recorrido</h1>' +
+        '<p class="texto">Tu exposición queda guardada en este móvil, en «Tus exposiciones». Para enseñarla, haz su cartel.</p>' +
+        '<div class="botones"><button class="boton" data-ir="cartel">Hacer el cartel</button><button class="boton hueco" data-ir="donar">Donar a Nuestro museo</button><button class="boton hueco" data-accion="vista-inicio">Volver a mirarla</button><button class="enlace" data-ir="sala">Cambiar la estética</button><button class="enlace" data-ir="orden">Cambiar algo</button><button class="enlace" data-accion="a-inicio">Hacer otra exposición</button></div>' +
+        (E.confirmar
+          ? '<div class="confirmar" role="alert"><span>¿Borrar esta exposición y empezarla de cero?</span><button class="boton hueco" data-accion="borrar">Sí, borrar</button><button class="enlace" data-accion="no-borrar">No</button></div>'
+          : '<div class="botones"><button class="enlace" data-accion="pedir-borrar">Empezar de cero</button></div>') +
+        '</section>';
+    }
+    var p = ps[v - 1], o = p.tipo === 'museo' ? obra(p.obra) : null;
+    var entre = '';
+    return '<section class="pantalla">' +
+      '<h1 class="antetitulo" tabindex="-1">' + C.titulo + '</h1>' +
+      (entre ? '<p class="paso-entre">' + esc(entre) + '</p>' : '') +
+      '<div class="pieza">' + (o
+        ? '<figure class="pared"><img src="' + o.img + '" alt="' + esc(o.titulo + ', ' + o.autor) + '"></figure>' + cartelaMuseo(o, p)
+        : colgada(p) + cartelaPropia(p)) +
+      '</div>' +
+      '<div class="botones"><button class="boton" data-accion="vista-sig">Seguir</button><button class="enlace" data-accion="vista-ant">Atrás</button><button class="enlace" data-ir="orden">Salir</button></div>' +
+      '</section>';
+  };
+
+  /* El cartel: una imagen de la exposición, con la estética elegida, para guardar o compartir. */
+  var CARTEL = { clave: '', url: '', error: false };
+  function fichasDe(est) {
+    var s = document.createElement('span'); if (est && est !== 'sala') s.setAttribute('data-estetica', est); s.hidden = true; document.body.appendChild(s);
+    var c = getComputedStyle(s), v = function (n) { return c.getPropertyValue(n).trim(); };
+    var f = { pared: v('--pared'), papel: v('--papel'), tinta: v('--tinta'), suave: v('--tinta-suave'), linea: v('--linea'), rotulo: v('--rotulo'), peso: v('--rotulo-peso') || '400', caja: v('--rotulo-caja'), palo: v('--palo'), serif: v('--serif') };
+    document.body.removeChild(s); return f;
+  }
+  function cargarImagen(src) { return new Promise(function (ok) { if (!src) { ok(null); return; } var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = src; }); }
+  function renglones(x, texto, ancho, max) {
+    var ls = [], l = '';
+    String(texto).split(/\s+/).forEach(function (w) { var p = l ? l + ' ' + w : w; if (l && x.measureText(p).width > ancho) { ls.push(l); l = w; } else l = p; });
+    if (l) ls.push(l);
+    if (ls.length > max) { ls = ls.slice(0, max); ls[max - 1] = ls[max - 1].replace(/[\s.,;:·]*$/, '') + '…'; }
+    return ls;
+  }
+  function hacerCartel() {
+    var ps = dentro(), f = fichasDe(E.estetica), W = 1080, H = 1350, M = 72, espera = [];
+    try { if (document.fonts && document.fonts.load) espera = [document.fonts.load(f.peso + ' 100px ' + f.rotulo), document.fonts.load('600 26px ' + f.palo), document.fonts.load('400 38px ' + f.serif)]; } catch (e) {}
+    return Promise.all(espera).catch(function () {}).then(function () {
+      return Promise.all(ps.map(function (p) { return cargarImagen(p.tipo === 'museo' ? obra(p.obra).img : (p.foto && medioPieza(p) === 'imagen' ? FOTOS[p.id] : '')); }));
+    }).then(function (ims) {
+      var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
+      x.fillStyle = f.pared; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic';
+      x.fillStyle = f.suave; x.font = '600 26px ' + f.palo; try { x.letterSpacing = '3px'; } catch (e) {} x.fillText('EL MUSEO DE LAS COSAS SIMPLES', M, 112);
+      try {   // la pantufla, arriba a la derecha
+        x.save(); x.translate(W - M - 126, 36); x.scale(2.1, 2.1); x.strokeStyle = f.suave; x.fillStyle = f.suave; x.lineCap = 'round'; x.lineJoin = 'round';
+        LOGO_TRAZOS.forEach(function (z) { x.lineWidth = z[1]; x.stroke(new Path2D(z[0])); });
+        x.restore(); x.fillStyle = f.suave;
+      } catch (e) { try { x.restore(); } catch (e2) {} } try { x.letterSpacing = '0px'; } catch (e) {}
+      var titulo = f.caja === 'lowercase' ? C.titulo.toLowerCase() : C.titulo, tam = 176;
+      do { tam -= 6; x.font = f.peso + ' ' + tam + 'px ' + f.rotulo; } while (x.measureText(titulo).width > W - 2 * M && tam > 60);
+      x.fillStyle = f.tinta; x.fillText(titulo, M, 290);
+      var y = 340, frase = (E.r.final || '').trim() || PREGUNTAS.map(function (q) { return (E.r[q.clave] || '').trim(); }).filter(Boolean)[0] || '';
+      if (frase) { x.font = '400 38px ' + f.serif; renglones(x, frase, W - 2 * M, 3).forEach(function (l) { y += 50; x.fillText(l, M, y); }); y += 44; } else y += 20;
+      x.font = '400 24px ' + f.palo; var pie = renglones(x, ps.map(nombreDe).join('  ·  '), W - 2 * M, 3), pieAlto = pie.length * 34;
+      var n = Math.max(ps.length, 1), g = 24, alto = H - M - pieAlto - 36 - y, cols = 0, aw = 0, ah = 0;
+      for (var k = 1; k <= n; k++) {   // la rejilla que deja las piezas más grandes sin deformarlas
+        var fk = Math.ceil(n / k), wk = (W - 2 * M - g * (k - 1)) / k, hk = Math.min((alto - g * (fk - 1)) / fk, wk * 1.45);
+        if (hk >= wk * 0.75 && wk * hk > aw * ah) { cols = k; aw = Math.floor(wk); ah = Math.floor(hk); }
+      }
+      if (!cols) { cols = Math.min(n, 4); aw = Math.floor((W - 2 * M - g * (cols - 1)) / cols); ah = aw; }
+      ps.forEach(function (p, i) {
+        var tx = M + (i % cols) * (aw + g), ty = y + Math.floor(i / cols) * (ah + g), im = ims[i];
+        if (im) {
+          var e = Math.max(aw / im.naturalWidth, ah / im.naturalHeight), w = im.naturalWidth * e, h = im.naturalHeight * e;
+          x.save(); x.beginPath(); x.rect(tx, ty, aw, ah); x.clip(); x.drawImage(im, tx + (aw - w) / 2, ty + (ah - h) / 2, w, h); x.restore();
+        } else {
+          x.fillStyle = f.papel; x.fillRect(tx, ty, aw, ah); x.fillStyle = f.tinta; x.font = '400 ' + Math.max(22, Math.round(aw / 8)) + 'px ' + f.serif;
+          var lh = Math.max(28, Math.round(aw / 6.2)); renglones(x, nombreDe(p), aw - 40, 5).forEach(function (l, k2) { x.fillText(l, tx + 20, ty + 16 + lh * (k2 + 1)); });
+        }
+        x.strokeStyle = f.linea; x.lineWidth = 2; x.strokeRect(tx + 1, ty + 1, aw - 2, ah - 2);
+      });
+      x.fillStyle = f.suave; x.font = '400 24px ' + f.palo; pie.forEach(function (l, k) { x.fillText(l, M, H - M - pieAlto + 34 * (k + 1) - 8); });
+      return new Promise(function (ok, mal) { c.toBlob(function (b) { if (b) ok(b); else mal(new Error('cartel')); }, 'image/png'); });
+    });
+  }
+  V.cartel = function () {
+    var clave = [G.concepto, E.estetica, dentro().map(function (p) { return p.id; }).join(','), JSON.stringify(E.r)].join('|');
+    if (CARTEL.clave !== clave) {
+      if (CARTEL.url) { try { URL.revokeObjectURL(CARTEL.url); } catch (e) {} }
+      CARTEL = { clave: clave, url: '', error: false };
+      hacerCartel().then(function (b) { if (CARTEL.clave !== clave) return; CARTEL.url = URL.createObjectURL(b); })
+        .catch(function () { if (CARTEL.clave === clave) CARTEL.error = true; })
+        .then(function () { if (CARTEL.clave === clave && !G.enInicio && !G.enBienvenida && E.paso === 'cartel') pintar(false); });
+    }
+    return '<section class="pantalla">' +
+      '<p class="antetitulo">' + C.titulo + '</p><div class="encabezado"><h1 class="pregunta" tabindex="-1">El cartel</h1></div>' +
+      (CARTEL.url
+        ? '<img class="cartel" src="' + CARTEL.url + '" alt="Cartel de la exposición ' + esc(C.titulo) + ', con sus piezas"><p class="nota">Mantén pulsada la imagen para guardarla o compartirla.</p>'
+        : '<p class="texto" role="status">' + (CARTEL.error ? 'No he podido hacer el cartel.' : 'Preparando el cartel…') + '</p>') +
+      '<div class="botones"><button class="boton hueco" data-accion="a-final">Volver</button><button class="enlace" data-ir="sala">Cambiar la estética</button></div>' +
+      '</section>';
+  };
+
+  /* ---------- Pintar ---------- */
+  function pintar(mover, foco) {
+    if (!G.enInicio && (E.paso === 'inicio' || !V[E.paso])) G.enInicio = true;
+    var paso = G.enBienvenida ? 'bienvenida' : (G.enInicio ? 'inicio' : E.paso), raiz = document.documentElement;
+    if (paso === 'expo' && E.estetica && E.estetica !== 'sala') raiz.setAttribute('data-estetica', E.estetica); else raiz.removeAttribute('data-estetica');
+    app.innerHTML = V[paso]();
+    pasosEl.innerHTML = (paso === 'expo' || paso === 'bienvenida') ? '' : PASOS.map(function (p) {
+      return '<li' + ((p[0] === paso || (paso === 'museos' && p[0] === 'piezas')) ? ' aria-current="step"' : '') + '>' + p[1] + '</li>';
+    }).join('');
+    volverEl.hidden = G.enInicio || G.enBienvenida; ayudaEl.hidden = G.enBienvenida;
+    cargarEmbebidos();
+    guardar();
+    var el = foco && document.getElementById(foco);
+    if (el && !el.disabled) { el.focus(); return; }
+    if (mover) { try { window.scrollTo(0, 0); } catch (x) {} var h = app.querySelector('h1'); if (h) h.focus({ preventScroll: true }); }
+  }
+  function ir(paso) { E.error = ''; E.confirmar = false; if (paso === 'donar') E.donar.hecho = 0; if (paso === 'pensar') E.pregunta = Math.min(E.pregunta, PREGUNTAS.length - 1); pintar(true); }
+  function poner(ruta, valor) { var k = ruta.split('.'), o = E; if (!o[k[0]]) return; o[k[0]][k[1]] = valor; guardar(); }
+
+  /* ---------- Acciones ---------- */
+  var A = {
+    'pregunta-sig': function () { E.pregunta++; pintar(true); },
+    'pregunta-ant': function () { if (E.pregunta > 0) { E.pregunta--; } else { E.paso = 'orden'; } pintar(true); },
+    'bv-sig': function () { G.bienvenida++; pintar(true); },
+    'bv-ant': function () { G.bienvenida = Math.max(0, G.bienvenida - 1); pintar(true); },
+    'bv-fin': function () { G.vista = true; G.enBienvenida = false; G.bienvenida = 0; pintar(true); },
+    'a-ayuda': function () { G.enBienvenida = true; G.bienvenida = 0; pintar(true); },
+    'girar': function () {
+      if (G.girando) return;
+      var f = Math.floor(Math.random() * 8), desvio = (Math.random() - 0.5) * 18;   // el pétalo y dónde cae dentro de él
+      var quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;   // con «reducir movimiento», un giro corto, no un salto
+      G.giro = (Math.floor((G.giro || 0) / 360) + (quieto ? 2 : 6)) * 360 + (360 - f * 45) + desvio; G.giroV = 2;
+      G.familia = f; G.tocada = ruedaDatos()[f * 4 + 1].id; G.adentro = false; G.tocadaEl = new Date().toISOString(); G.girando = true; guardar();
+      var g = document.getElementById('rueda-g'), boton = document.getElementById('a-girar');
+      function fin() { if (!G.girando) return; G.girando = false; pintar(true); }
+      if (!g) { fin(); return; }
+      if (boton) boton.disabled = true;
+      g.style.transition = 'transform ' + (quieto ? '1.6' : '4.4') + 's cubic-bezier(.13, .62, .1, 1)'; g.style.transform = 'rotate(' + G.giro + 'deg)';
+      g.addEventListener('transitionend', fin); setTimeout(fin, quieto ? 2100 : 4900);
+    },
+    'adentro': function () { G.adentro = !G.adentro; pintar(false, 'a-adentro'); },
+    'a-universal': function () { E.fuente = 'universal'; E.paso = 'museos'; pintar(true); },
+    'u-mas': function () { E.uver = (E.uver || 8) + 8; var r = document.getElementById('u-resultados'); if (r) r.innerHTML = resultadosU(); guardar(); },
+    'donar-ahora': function () {
+      var d = E.donar, hechas = 0;
+      dentro().filter(donablePieza).forEach(function (p) {
+        if (d.sel[p.id] === false) return;
+        var id = 'd-' + Date.now().toString(36) + '-' + (++hechas);
+        G.donaciones.push({ id: id, emocion: C.id, nombre: nombreDe(p), porque: d.conPorque ? (p.porque || '') : '', autor: d.conNombre ? (G.nombreDonante || '').trim() : '', foto: !!p.foto, medio: p.foto ? medioPieza(p) : '', estado: 'revision', fecha: new Date().toISOString() });
+        if (p.foto) copiarFoto(p.id, 'don-' + id);
+      });
+      d.hecho = hechas; d.sel = {}; d.acepto = false; pintar(true);
+    },
+    'a-inicio': function () { E.confirmar = false; G.enInicio = true; ruletaNueva(); pintar(true); },
+    'a-sala': function () { E.paso = 'sala'; pintar(true); },
+    'a-final': function () { E.paso = 'expo'; E.vista = dentro().length + 1; pintar(true); },
+    'aceptar': function () { var o = siguienteObra(); E.propuesta = { id: o.id, habla: false, siente: false, porque: '' }; pintar(false, 'propuesta-habla'); },
+    'no-aceptar': function () { E.propuesta = null; pintar(false); },
+    'descartar': function () { var o = siguienteObra(); E.no.push(o.id); E.propuesta = null; pintar(true); },
+    'colgar': function () {
+      var pr = E.propuesta; if (!pr) return;
+      if (String(pr.id).indexOf('u:') === 0) {
+        var dd = donadaPorId(pr.id.slice(2)), idp = 'dn-' + pr.id.slice(2) + '-' + Date.now().toString(36);
+        if (dd) {
+          E.piezas.push({ id: idp, tipo: 'donada', ref: dd.id, nombre: dd.nombre, autor: dd.autor || '', emocion: dd.emocion, foto: !!dd.foto, medio: dd.medio || '', porqueDonante: dd.porque || '', habla: !!pr.habla, siente: !!pr.siente, porque: (pr.porque || '').trim() });
+          if (dd.foto) copiarFoto('don-' + dd.id, idp);
+        }
+      } else {
+        E.piezas.push({ id: 'm-' + pr.id, tipo: 'museo', obra: pr.id, habla: !!pr.habla, siente: !!pr.siente, porque: (pr.porque || '').trim() });
+      }
+      E.propuesta = null; pintar(true);
+    },
+    'repetir-museos': function () { E.no = []; pintar(true); },
+    'abrir-expo': function () { E.paso = 'expo'; E.vista = 0; pintar(true); },
+    'vista-sig': function () { E.vista++; pintar(true); },
+    'vista-ant': function () { E.vista = Math.max(0, E.vista - 1); pintar(true); },
+    'vista-inicio': function () { E.vista = 0; pintar(true); },
+    'pedir-borrar': function () { E.confirmar = true; pintar(false); },
+    'no-borrar': function () { E.confirmar = false; pintar(false); },
+    'quitar-foto': function () { if (FOTO) { try { URL.revokeObjectURL(FOTO.url); } catch (x) {} } FOTO = null; pintar(false, 'p-foto'); },
+    'borrar': function () { E.piezas.forEach(function (p) { if (p.foto) borrarFoto(p.id); }); G.expos[G.concepto] = nuevo(); usar(G.concepto); G.enInicio = true; ruletaNueva(); pintar(true); }
+  };
+
+  app.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.matiz) { G.tocada = b.dataset.matiz; pintar(false, 'matiz-' + b.dataset.matiz); return; }
+    if (b.dataset.fuente) { E.fuente = b.dataset.fuente; pintar(false, 'f-' + b.dataset.fuente); return; }
+    if (b.dataset.invitar) { E.propuesta = { id: 'u:' + b.dataset.invitar, habla: false, siente: false, porque: '' }; pintar(false, 'propuesta-habla'); return; }
+    if (b.dataset.opcion) {
+      var op = b.dataset.opcion;
+      if (op === 'ufam') { E.ufam = !E.ufam; E.uver = 8; pintar(false, 'u-fam'); } else { var kk = op.split('.')[1]; E.donar[kk] = !E.donar[kk]; pintar(false, b.id); }
+      return;
+    }
+    if (b.dataset.dona) { E.donar.sel[b.dataset.dona] = E.donar.sel[b.dataset.dona] === false; pintar(false, 'dn-' + b.dataset.dona); return; }
+    if (b.dataset.aprobar) { G.donaciones.forEach(function (d) { if (d.id === b.dataset.aprobar) d.estado = 'aprobada'; }); pintar(false); return; }
+    if (b.dataset.retirar) { G.donaciones = G.donaciones.filter(function (d) { return d.id !== b.dataset.retirar; }); borrarFoto('don-' + b.dataset.retirar); pintar(false); return; }
+    if (b.dataset.concepto) { usar(b.dataset.concepto); G.enInicio = false; E.confirmar = false; E.error = ''; if (E.paso === 'inicio') E.paso = 'piezas'; pintar(true); return; }
+    if (b.dataset.ir) { E.paso = b.dataset.ir; if (b.dataset.ir === 'expo') E.vista = 0; ir(b.dataset.ir); return; }
+    if (b.dataset.accion && A[b.dataset.accion]) { A[b.dataset.accion](); return; }
+    if (b.dataset.ficha) { var on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); poner(b.dataset.ficha, on); return; }
+    if (b.dataset.elegir) { E.estetica = b.dataset.elegir; pintar(false, 'est-' + b.dataset.elegir); return; }
+    if (b.dataset.dentro) { E.piezas.forEach(function (p) { if (p.id === b.dataset.dentro) p.dentro = p.dentro === false; }); pintar(false, 'el-' + b.dataset.dentro); return; }
+    if (b.dataset.quitar) { borrarFoto(b.dataset.quitar); E.piezas = E.piezas.filter(function (p) { return p.id !== b.dataset.quitar; }); pintar(false); return; }
+    if (b.dataset.mover) {
+      var m = b.dataset.mover.split(','), i = +m[0], d = +m[1], j = i + d;
+      if (j < 0 || j >= E.piezas.length) return;
+      var t = E.piezas[i]; E.piezas[i] = E.piezas[j]; E.piezas[j] = t;
+      pintar(false, (d < 0 ? 'sube-' : 'baja-') + j); if (document.activeElement === document.body) pintar(false, (d < 0 ? 'baja-' : 'sube-') + j);
+    }
+  });
+  /* Puzle: arrastrar para ordenar. Las demás piezas se recolocan con «order», sin tocar el DOM, para no soltar la que va en la mano. */
+  var mano = null;
+  function colocar() { var fs = document.querySelectorAll('#puzle .pz'); for (var i = 0; i < fs.length; i++) fs[i].style.order = mano.orden.indexOf(fs[i].dataset.id); }
+  function mover(ev) {
+    if (!mano || ev.pointerId !== mano.puntero) return;
+    var f = mano.el, fs = document.querySelectorAll('#puzle .pz'), r, i;
+    f.style.transform = '';
+    for (i = 0; i < fs.length; i++) {
+      if (fs[i] === f) continue;
+      r = fs[i].getBoundingClientRect();
+      if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) {
+        var a = mano.orden.indexOf(fs[i].dataset.id); mano.orden.splice(mano.orden.indexOf(f.dataset.id), 1); mano.orden.splice(a, 0, f.dataset.id); colocar(); break;
+      }
+    }
+    r = f.getBoundingClientRect();
+    f.style.transform = 'translate(' + (ev.clientX - mano.dx - r.left) + 'px,' + (ev.clientY - mano.dy - r.top) + 'px)';
+    ev.preventDefault();
+  }
+  function soltar(ev) {
+    if (!mano || (ev && ev.pointerId !== mano.puntero)) return;
+    var orden = mano.orden, id = mano.el.id; mano = null;
+    window.removeEventListener('pointermove', mover); window.removeEventListener('pointerup', soltar); window.removeEventListener('pointercancel', soltar);
+    reordenar(orden);
+    pintar(false, id);
+  }
+  app.addEventListener('pointerdown', function (ev) {
+    var f = ev.target.closest ? ev.target.closest('.pz') : null;
+    if (!f || mano || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+    var r = f.getBoundingClientRect();
+    mano = { el: f, puntero: ev.pointerId, dx: ev.clientX - r.left, dy: ev.clientY - r.top, orden: dentro().map(function (p) { return p.id; }) };
+    try { f.setPointerCapture(ev.pointerId); } catch (x) {}
+    f.classList.add('en-mano');
+    window.addEventListener('pointermove', mover); window.addEventListener('pointerup', soltar); window.addEventListener('pointercancel', soltar);
+    ev.preventDefault();
+  });
+  app.addEventListener('keydown', function (ev) {
+    var f = ev.target.closest ? ev.target.closest('.pz') : null; if (!f) return;
+    var d = (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') ? -1 : ((ev.key === 'ArrowRight' || ev.key === 'ArrowDown') ? 1 : 0); if (!d) return;
+    var ids = dentro().map(function (p) { return p.id; }), i = ids.indexOf(f.dataset.id), j = i + d; ev.preventDefault();
+    if (i < 0 || j < 0 || j >= ids.length) return;
+    var x = ids[i]; ids[i] = ids[j]; ids[j] = x; reordenar(ids); pintar(false, f.id);
+  });
+  app.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (t.dataset.uq) { E.uq = t.value; E.uver = 8; var rr = document.getElementById('u-resultados'); if (rr) rr.innerHTML = resultadosU(); guardar(); }
+    else if (t.dataset.donante) { G.nombreDonante = t.value; guardar(); }
+    else if (t.dataset.porque) { E.piezas.forEach(function (p) { if (p.id === t.dataset.porque) p.porque = t.value; }); guardar(); }
+    else if (t.dataset.campo) poner(t.dataset.campo, t.value);
+    else if (t.dataset.junto) { E.junto[t.dataset.junto] = t.value; guardar(); }
+  });
+  app.addEventListener('change', function (ev) {
+    var t = ev.target; if (t.id !== 'p-foto' || !t.files || !t.files[0]) return;
+    var a = t.files[0], medio = medioDe(a);
+    function listo(blob) {
+      if (FOTO) { try { URL.revokeObjectURL(FOTO.url); } catch (x) {} }
+      FOTO = { blob: blob, url: URL.createObjectURL(blob), medio: medio, nombre: a.name || '' }; E.error = ''; pintar(false, 'p-nombre');
+    }
+    if (!medio) { E.error = 'Ese archivo no es una imagen, un vídeo ni un audio.'; pintar(false, 'p-foto'); return; }
+    if (medio === 'imagen') { reducir(a).then(listo).catch(function () { E.error = 'No he podido leer esa imagen. Prueba con otra.'; pintar(false, 'p-foto'); }); return; }
+    if (a.size > PESO_MAX) { E.error = 'Ese archivo pesa demasiado para este prototipo (máximo ' + Math.round(PESO_MAX / 1048576) + ' MB). Prueba con uno más corto.'; pintar(false, 'p-foto'); return; }
+    listo(a);
+  });
+  app.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (ev.target.id !== 'form-pieza') return;
+    var b = E.borrador, cruda = (b.url || '').trim(), url = normalizar(cruda), nombre = (b.nombre || '').trim();
+    if (cruda && !url) { E.error = 'Ese enlace no parece completo. Por ejemplo: https://www.instagram.com/…'; pintar(false, 'p-url'); return; }
+    if (!url && !FOTO && !nombre) { E.error = 'Sube un archivo, pega un enlace o escribe qué es.'; pintar(false, 'p-foto'); return; }
+    if (E.piezas.length >= ACOPIO) { E.error = 'Ya has recogido veinte cosas. Quita alguna para añadir otra.'; pintar(false); return; }
+    var id = 'p-' + Date.now().toString(36);
+    if (FOTO) { FOTOS[id] = FOTO.url; guardarFoto(id, FOTO.blob); }
+    E.piezas.push({ id: id, tipo: 'propia', url: url, nombre: nombre, foto: !!FOTO, medio: FOTO ? FOTO.medio : '', habla: !!b.habla, siente: !!b.siente, porque: (b.porque || '').trim() });
+    FOTO = null; E.borrador = nuevo().borrador; E.error = ''; pintar(false, 'p-foto');
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (G.enBienvenida || G.enInicio || E.paso !== 'expo' || /^(INPUT|TEXTAREA)$/.test(ev.target.tagName)) return;
+    if (ev.key === 'ArrowRight' && E.vista <= dentro().length) A['vista-sig']();
+    if (ev.key === 'ArrowLeft' && E.vista > 0) A['vista-ant']();
+  });
+
+  volverEl.addEventListener('click', function () { A['a-inicio'](); });
+  ayudaEl.addEventListener('click', function () { A['a-ayuda'](); });
+  pintar(false);
+  cargarFotos(); cargarFotosDonadas();
+  // Si existe datos/preguntas.json, manda sobre las preguntas que lleva la app dentro.
+  try {
+    fetch('datos/preguntas.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !Array.isArray(j.preguntas)) return;
+      var ok = j.preguntas.filter(function (q) { return q && q.clave && q.texto; }); if (!ok.length) return;
+      PREG_LISTA = ok; if (j.final && j.final.texto) PREG_FINAL = j.final;
+      usar(G.concepto); if (!G.enBienvenida && !G.enInicio && E.paso === 'pensar') pintar(false);
+    }).catch(function () {});
+  } catch (x) {}
+})();
+</script>
+
+<script>
+// Para que funcione sin conexión.
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
+</script>
+</body>
+</html>

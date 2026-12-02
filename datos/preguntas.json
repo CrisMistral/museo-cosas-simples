@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "nota": "Estas preguntas se pueden editar sin tocar el código. Cada una tiene: clave (nombre interno, sin espacios), texto (lo que se ve), ayuda (frase de ejemplo que sale en la casilla) y base (de dónde sale la idea; no se muestra). En el texto se puede escribir {laC} (la ansiedad), {deC} (de la ansiedad) o {C} (ansiedad). Si falta este archivo, la app usa las mismas preguntas que lleva dentro.",
+  "preguntas": [
+    {
+      "clave": "cuerpo",
+      "texto": "¿En qué parte del cuerpo notas {laC}?",
+      "ayuda": "El pecho, el estómago, las manos… Cualquier sitio vale.",
+      "base": "Mapas corporales de las emociones (Nummenmaa et al., 2014) e interocepción (Mehling et al., 2012)."
+    },
+    {
+      "clave": "palabras",
+      "texto": "Sin usar la palabra «{C}», ¿cómo lo dirías con tus palabras?",
+      "ayuda": "Una imagen, una comparación o una frase corta.",
+      "base": "Poner nombre a lo que se siente reduce la respuesta de la amígdala (Lieberman et al., 2007)."
+    },
+    {
+      "clave": "recuerdo",
+      "texto": "¿Qué recuerdo te ha despertado?",
+      "ayuda": "Una escena, un olor, una persona.",
+      "base": "Pregunta de la autora. La experiencia estética intensa se asocia con la red neuronal por defecto, ligada a lo autorreferencial (Vessel et al., 2012)."
+    },
+    {
+      "clave": "conmueve",
+      "texto": "¿Qué pieza te conmueve más? ¿Qué tiene de ti?",
+      "ayuda": "La que más te mueva, aunque no sepas explicar por qué.",
+      "base": "Lo que conmueve es muy personal y activa regiones de relevancia personal (Vessel et al., 2012). Sentirse conmovido es una emoción intensa de activación baja o media, a menudo mezcla de alegría y tristeza (Menninghaus et al., 2015)."
+    },
+    {
+      "clave": "curiosidad",
+      "texto": "¿Qué te gustaría saber que todavía no sabes?",
+      "ayuda": "De una pieza, de ti o de lo que sientes.",
+      "base": "La curiosidad nace de la brecha entre lo que se sabe y lo que se quiere saber (Loewenstein, 1994; Kidd y Hayden, 2015)."
+    },
+    {
+      "clave": "otra",
+      "texto": "¿Por qué otra persona podría interpretarla de manera diferente?",
+      "ayuda": "A cada persona le mueven cosas distintas.",
+      "base": "Pregunta de la autora. Los juicios estéticos son muy individuales: lo que conmueve cambia mucho de una persona a otra (Vessel et al., 2012)."
+    }
+  ],
+  "final": {
+    "texto": "Escribe el texto de tu exposición",
+    "ayuda": "Dos o tres frases. Es lo que se leerá al entrar."
+  }
+}
