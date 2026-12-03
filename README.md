@@ -13,7 +13,8 @@ index.html            la única página; las pantallas cambian dentro de ella
 manifest.webmanifest  hace que se pueda instalar
 sw.js                 hace que funcione sin conexión
 datos/preguntas.json  las preguntas de cierre (se editan sin tocar el código)
-iconos/               el logo, en los tamaños que piden los móviles
+iconos/               el logo (dibujo de la autora) y sus iconos; en originales/ están los dibujos completos
+favicon.ico           el icono de la pestaña del navegador
 obras/                las imágenes de las obras de museo
 DECISIONES.md         el diario de decisiones de diseño
 ```

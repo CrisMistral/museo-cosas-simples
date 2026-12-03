@@ -7,7 +7,9 @@
 <meta name="theme-color" content="#14181a" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Una web para montar una exposición con las cosas de tu vida.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="iconos/icono-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="iconos/icono-16.png">
 <link rel="apple-touch-icon" href="iconos/icono-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -140,8 +142,9 @@ h1:focus, h2:focus { outline: none; }
 .pasos { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: .25rem .7rem; font-size: .6875rem; letter-spacing: .05em; }
 .pasos li[aria-current="step"] { color: var(--tinta); font-weight: 600; border-bottom: 1px solid var(--tinta); }
 
-.logo { width: 2.4em; height: 1.9em; margin-right: .45em; vertical-align: -.55em; color: var(--tinta-suave); }
-.logo-grande { display: block; width: 6.9rem; height: 5.5rem; margin: 0 0 .25rem -.35rem; }
+.logo { display: inline-block; width: 4.4em; height: 1em; margin-right: .6em; vertical-align: -.1em; background-color: var(--tinta);
+  -webkit-mask: url(iconos/pantufla.png) center / contain no-repeat; mask: url(iconos/pantufla.png) center / contain no-repeat; }
+.logo-grande { display: block; width: 11rem; height: 2.5rem; margin: 0 0 .5rem 0; }
 
 /* Pantalla */
 .pantalla { display: flex; flex-direction: column; gap: 1.75rem; min-width: 0; }
@@ -297,7 +300,7 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid var(--foco); ou
 <body>
 <div class="sala">
   <header class="cabecera">
-    <span><span class="marca"><svg class="logo" viewBox="0 0 60 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M 13.4 3.2 C 20.4 2.3 25.0 6.8 25.8 13.7 C 26.6 19.7 25.1 23.9 25.7 28.9 C 26.5 35.8 25.5 44.0 18.6 44.8 C 11.6 45.7 8.7 38.0 7.8 31.1 C 7.2 26.1 4.7 22.4 4.0 16.4 C 3.1 9.5 6.5 4.0 13.4 3.2 Z" stroke-width="1.7"/><path d="M 6.0 24.2 C 10.6 29.2 22.5 27.7 25.8 21.8" stroke-width="1.7"/><path d="M 11.5 36.6 C 12.4 39.6 14.6 41.3 18.1 40.9 C 21.5 40.4 23.3 38.2 23.4 35.2" stroke-width="1.44"/><path d="M 46.6 3.2 C 53.5 4.0 56.9 9.5 56.0 16.4 C 55.3 22.4 52.8 26.1 52.2 31.1 C 51.3 38.0 48.4 45.7 41.4 44.8 C 34.5 44.0 33.5 35.8 34.3 28.9 C 34.9 23.9 33.4 19.7 34.2 13.7 C 35.0 6.8 39.6 2.3 46.6 3.2 Z" stroke-width="1.7"/><path d="M 34.2 21.8 C 37.5 27.7 49.4 29.2 54.0 24.2" stroke-width="1.7"/><path d="M 36.6 35.2 C 36.7 38.2 38.5 40.4 41.9 40.9 C 45.4 41.3 47.6 39.6 48.5 36.6" stroke-width="1.44"/></svg>El museo de las cosas simples</span> · prototipo</span>
+    <span><span class="marca"><span class="logo" aria-hidden="true"></span>El museo de las cosas simples</span></span>
     <span class="atajos"><button type="button" class="volver-conceptos" id="a-ayuda" hidden>Qué es esto</button><button type="button" class="volver-conceptos" id="a-conceptos" hidden>Ruleta</button></span>
     <ol class="pasos" id="pasos" aria-label="Pasos"></ol>
   </header>
@@ -686,9 +689,8 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid var(--foco); ou
   }
   var cinta = '<span class="cinta">Provisional</span>';
   // El logo: una pantufla. Los mismos trazos sirven para la página y para el cartel.
-  var LOGO_TRAZOS = [['M 13.4 3.2 C 20.4 2.3 25.0 6.8 25.8 13.7 C 26.6 19.7 25.1 23.9 25.7 28.9 C 26.5 35.8 25.5 44.0 18.6 44.8 C 11.6 45.7 8.7 38.0 7.8 31.1 C 7.2 26.1 4.7 22.4 4.0 16.4 C 3.1 9.5 6.5 4.0 13.4 3.2 Z', 1.7], ['M 6.0 24.2 C 10.6 29.2 22.5 27.7 25.8 21.8', 1.7], ['M 11.5 36.6 C 12.4 39.6 14.6 41.3 18.1 40.9 C 21.5 40.4 23.3 38.2 23.4 35.2', 1.44], ['M 46.6 3.2 C 53.5 4.0 56.9 9.5 56.0 16.4 C 55.3 22.4 52.8 26.1 52.2 31.1 C 51.3 38.0 48.4 45.7 41.4 44.8 C 34.5 44.0 33.5 35.8 34.3 28.9 C 34.9 23.9 33.4 19.7 34.2 13.7 C 35.0 6.8 39.6 2.3 46.6 3.2 Z', 1.7], ['M 34.2 21.8 C 37.5 27.7 49.4 29.2 54.0 24.2', 1.7], ['M 36.6 35.2 C 36.7 38.2 38.5 40.4 41.9 40.9 C 45.4 41.3 47.6 39.6 48.5 36.6', 1.44]];
-  var LOGO = '<svg class="logo" viewBox="0 0 60 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
-    LOGO_TRAZOS.map(function (z) { return '<path d="' + z[0] + '" stroke-width="' + z[1] + '"/>'; }).join('') + '</svg>';
+  // El logo es el dibujo de la autora (iconos/pantufla.png), pintado con el color del tema.
+  var LOGO = '<span class="logo" aria-hidden="true"></span>';
 
   /* Fotos propias: se guardan solo en este dispositivo (IndexedDB), reducidas para que ocupen poco. */
   var VACIA = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
@@ -1180,16 +1182,19 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid var(--foco); ou
     var ps = dentro(), f = fichasDe(E.estetica), W = 1080, H = 1350, M = 72, espera = [];
     try { if (document.fonts && document.fonts.load) espera = [document.fonts.load(f.peso + ' 100px ' + f.rotulo), document.fonts.load('600 26px ' + f.palo), document.fonts.load('400 38px ' + f.serif)]; } catch (e) {}
     return Promise.all(espera).catch(function () {}).then(function () {
-      return Promise.all(ps.map(function (p) { return cargarImagen(p.tipo === 'museo' ? obra(p.obra).img : (p.foto && medioPieza(p) === 'imagen' ? FOTOS[p.id] : '')); }));
-    }).then(function (ims) {
+      return Promise.all([Promise.all(ps.map(function (p) { return cargarImagen(p.tipo === 'museo' ? obra(p.obra).img : (p.foto && medioPieza(p) === 'imagen' ? FOTOS[p.id] : '')); })), cargarImagen('iconos/pantufla.png')]);
+    }).then(function (res) {
+      var ims = res[0], logo = res[1];
       var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
       x.fillStyle = f.pared; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic';
       x.fillStyle = f.suave; x.font = '600 26px ' + f.palo; try { x.letterSpacing = '3px'; } catch (e) {} x.fillText('EL MUSEO DE LAS COSAS SIMPLES', M, 112);
-      try {   // la pantufla, arriba a la derecha
-        x.save(); x.translate(W - M - 126, 36); x.scale(2.1, 2.1); x.strokeStyle = f.suave; x.fillStyle = f.suave; x.lineCap = 'round'; x.lineJoin = 'round';
-        LOGO_TRAZOS.forEach(function (z) { x.lineWidth = z[1]; x.stroke(new Path2D(z[0])); });
-        x.restore(); x.fillStyle = f.suave;
-      } catch (e) { try { x.restore(); } catch (e2) {} } try { x.letterSpacing = '0px'; } catch (e) {}
+      try {   // el logo, arriba a la derecha, con el color del texto
+        if (logo) {
+          var lw = 250, lh = Math.round(lw * logo.naturalHeight / logo.naturalWidth), t2 = document.createElement('canvas'); t2.width = lw; t2.height = lh;
+          var tx = t2.getContext('2d'); tx.drawImage(logo, 0, 0, lw, lh); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = f.tinta; tx.fillRect(0, 0, lw, lh);
+          x.drawImage(t2, W - M - lw, 112 - lh + 8);
+        }
+      } catch (e) { } try { x.letterSpacing = '0px'; } catch (e) {}
       var titulo = f.caja === 'lowercase' ? C.titulo.toLowerCase() : C.titulo, tam = 176;
       do { tam -= 6; x.font = f.peso + ' ' + tam + 'px ' + f.rotulo; } while (x.measureText(titulo).width > W - 2 * M && tam > 60);
       x.fillStyle = f.tinta; x.fillText(titulo, M, 290);

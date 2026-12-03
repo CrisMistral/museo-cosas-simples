@@ -3,11 +3,11 @@
    - Las imágenes de las obras y las letras se guardan según se ven.
    - La página y las preguntas se piden primero a internet, para que los cambios se vean pronto; si no hay conexión, se usa la copia.
    Si cambias algo de la app, sube el número de VERSION. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const NUCLEO = 'nucleo-' + VERSION;
 const IMAGENES = 'imagenes';
 const FUENTES = 'fuentes';
-const BASICOS = ['./', 'index.html', 'manifest.webmanifest', 'datos/preguntas.json', 'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/icono.svg'];
+const BASICOS = ['./', 'index.html', 'manifest.webmanifest', 'datos/preguntas.json', 'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/pantufla.png', 'favicon.ico'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(NUCLEO).then(function (c) { return c.addAll(BASICOS); }).then(function () { return self.skipWaiting(); }));
