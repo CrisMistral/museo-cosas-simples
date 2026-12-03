@@ -80,6 +80,8 @@ Borrador. Pasará al repositorio cuando exista. Cada entrada: fecha, decisión y
 
 - **Iconos: G para la app y A para la pestaña** (4 de diciembre de 2026). Se probaron varias versiones del icono con el dibujo de la autora: en diagonal, en pareja, en negativo y el dibujo completo. Con el trazo fino, la diagonal se parecía a una cuchara o a una pluma. La autora eligió dos: **G**, el dibujo completo en horizontal con el trazo más grueso, y **A**, en diagonal. G es el icono de la app (iPhone, Android, instalada y recorte en círculo). A, con el trazo más grueso, es el de los tamaños pequeños, la pestaña del navegador: a 16 y 32 píxeles la diagonal ocupa más el cuadrado y se lee mejor que una tira horizontal, que se emborrona. Las versiones grandes de ambos están en `iconos/originales`.
 
+- **El icono de Android lleva margen para que no se corte** (4 de diciembre de 2026). Android recorta el icono de la pantalla de inicio con un círculo o una forma redondeada, y solo garantiza ver una zona central, de un 80 % del ancho; en la práctica puede enseñar menos, hasta un 67 %. El dibujo llenaba un 88 % del ancho y las puntas de la pantufla se cortaban. Ahora hay un icono propio para ese recorte (`icono-maskable-512.png`) con el dibujo al 66 % del ancho, que se ve entero en los tres casos. Los demás iconos (iPhone, pestaña y los de uso general) siguen como estaban, porque no se recortan igual.
+
 ## Las dos tesis del proyecto
 
 1. **El gusto se forma con lo que se prueba** (Feuerbach, Korsmeyer). Lo que la mirada ingiere a diario nos forma; curar es una manera de educar el gusto.
