@@ -1,7 +1,7 @@
 {
   "id": "./",
   "name": "El museo de las cosas simples",
-  "short_name": "Cosas simples",
+  "short_name": "Mi museo",
   "description": "Una web para montar una exposición con las cosas de tu vida.",
   "lang": "es",
   "start_url": "./",

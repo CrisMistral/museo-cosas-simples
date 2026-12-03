@@ -3,7 +3,7 @@
    - Las imágenes de las obras y las letras se guardan según se ven.
    - La página y las preguntas se piden primero a internet, para que los cambios se vean pronto; si no hay conexión, se usa la copia.
    Si cambias algo de la app, sube el número de VERSION. */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const NUCLEO = 'nucleo-' + VERSION;
 const IMAGENES = 'imagenes';
 const FUENTES = 'fuentes';
