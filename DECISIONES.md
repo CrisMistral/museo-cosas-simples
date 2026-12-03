@@ -75,6 +75,9 @@ Borrador. Pasará al repositorio cuando exista. Cada entrada: fecha, decisión y
 - **Visor oficial de Instagram y TikTok** (19 de noviembre de 2026). Las piezas de esas plataformas se muestran con su visor, y si no carga queda el enlace. Cargar ese visor implica scripts de terceros, que solo se piden cuando se enseña una pieza así. El visor de TikTok no se ha podido probar.
 - **La app instalable** (19 de noviembre de 2026): HTML y JavaScript sin compilar, con manifiesto, servicio para funcionar sin conexión, iconos y rutas relativas, lista para GitHub Pages. Instrucciones en su README. Pendiente de subir a un repositorio.
 
+- **El logo es el dibujo de la autora** (3 de diciembre de 2026). Sustituye al par de pantuflas que se había diseñado antes: una pantufla de lado, dibujada a mano, con trazo negro. Los iconos de la app, de la pestaña y de la pantalla de inicio son los que entregó la autora, tal cual. Dentro de la app el mismo dibujo se pinta con el color del texto de cada tema (negro en claro, claro en oscuro), en la cabecera, en la bienvenida y en el cartel. Los dibujos completos están en `iconos/originales`. Se quita «prototipo» de la cabecera: con un logo más ancho se partía en dos líneas, y la app ya está publicada.
+- **El icono llena el cuadrado, sin margen.** Se probó una versión con margen para los móviles que recortan el icono en círculo, pero encogía el dibujo y dejaba sus líneas cortadas en seco dentro del blanco. El icono de la autora, que ya se sale por el borde izquierdo, queda mejor aunque el círculo recorte un poco. A tamaño muy pequeño la pantufla se lee como una forma plana alargada.
+
 ## Las dos tesis del proyecto
 
 1. **El gusto se forma con lo que se prueba** (Feuerbach, Korsmeyer). Lo que la mirada ingiere a diario nos forma; curar es una manera de educar el gusto.
